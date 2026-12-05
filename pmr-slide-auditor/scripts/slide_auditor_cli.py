@@ -737,7 +737,7 @@ def cmd_sync_rule(args):
 
 
 def cmd_audit_deck(args):
-    """Unified one-shot automated gate: verify_verbatim + Notes/Abbrev/Monotony + Google Slides chart check + bounds + optional Contact Sheet."""
+    """Unified one-shot automated gate: verify_verbatim + Notes/Abbrev/Monotony + Cross-Viewer/Canva chart check + bounds + optional Contact Sheet."""
     project_dir = Path(args.project_dir).resolve()
     pptx_path = Path(args.pptx).resolve()
     ev_path = Path(args.evidence).resolve()
@@ -767,7 +767,7 @@ def cmd_audit_deck(args):
     if r1.returncode != 0:
         sys.exit(r1.returncode)
 
-    print("[2/4] Running Google Slides Chart XML Gate...")
+    print("[2/4] Running Cross-Viewer / Canva Chart XML Gate...")
     r2 = subprocess.run([sys.executable, str(CREATOR_SCRIPTS_DIR / "fix_pptx_charts_gslides.py"), "--pptx", str(pptx_path), "--check"])
     if r2.returncode != 0:
         sys.exit(r2.returncode)

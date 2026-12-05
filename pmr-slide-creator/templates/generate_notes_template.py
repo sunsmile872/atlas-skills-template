@@ -207,11 +207,7 @@ def generate_docx():
     doc.save(LOCAL_DOCX)
     print(f"SUCCESS: Generated {LOCAL_DOCX}")
 
-    try:
-        import sync_to_drive
-        sync_to_drive.sync()
-    except Exception as e:
-        print(f"WARNING: Google Drive sync skipped: {e}")
+    print("INFO: Google Drive sync is manual-only (run 'python3 sync_to_drive.py' only when requested). Primary slide delivery target is Canva.")
 
 
 import argparse

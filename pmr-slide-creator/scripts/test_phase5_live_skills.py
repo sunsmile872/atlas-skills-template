@@ -343,6 +343,65 @@ class Phase5LiveSkillsTests(unittest.TestCase):
             self.assertEqual(r2.returncode, 0)
             self.assertEqual(tmpl.read_text(encoding="utf-8").count("Test rule XYZ"), 1)
 
+    def test_07_canva_manifest_and_helper(self):
+        canva_helper = CREATOR_DIR / "scripts/canva_upload_helper.py"
+        self.assertTrue(canva_helper.exists())
+        res_help = subprocess.run([sys.executable, str(canva_helper), "--help"], capture_output=True, text=True)
+        self.assertEqual(res_help.returncode, 0, msg=res_help.stdout + res_help.stderr)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t_topic = Path(tmp) / "topic_proj"
+            t_topic.mkdir()
+            subprocess.run(
+                [sys.executable, str(CREATOR_CLI), "init-project", "--project-dir", str(t_topic), "--mode", "topic", "--topic", "Spasticity Rehab"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            mf_topic = json.loads((t_topic / "canva_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(mf_topic["brand_kit_id"], "{{CANVA_BRAND_KIT_ID}}")
+            self.assertTrue(mf_topic["canva_folder_name"].startswith("Topic: "))
+
+            # Bind manifest updates target fields while preserving brand_kit_id and folder_name
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(canva_helper),
+                    "bind-manifest",
+                    "--project-dir",
+                    str(t_topic),
+                    "--design-id",
+                    "DTestDesign123",
+                    "--edit-url",
+                    "https://www.canva.com/d/test-edit",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            mf_updated = json.loads((t_topic / "canva_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(mf_updated["canva_design_id"], "DTestDesign123")
+            self.assertEqual(mf_updated["edit_url"], "https://www.canva.com/d/test-edit")
+            self.assertEqual(mf_updated["brand_kit_id"], "{{CANVA_BRAND_KIT_ID}}")
+            self.assertTrue(mf_updated["canva_folder_name"].startswith("Topic: "))
+            self.assertTrue(bool(mf_updated["last_synced_at"]))
+
+            # JC mode prefix check
+            t_jc = Path(tmp) / "jc_proj"
+            t_jc.mkdir()
+            subprocess.run(
+                [sys.executable, str(CREATOR_CLI), "init-project", "--project-dir", str(t_jc), "--mode", "jc", "--topic", "Stroke RCT"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            mf_jc = json.loads((t_jc / "canva_manifest.json").read_text(encoding="utf-8"))
+            self.assertTrue(mf_jc["canva_folder_name"].startswith("JC: "))
+
+        # Verify generate_notes_template.py does NOT auto-trigger sync_to_drive.sync()
+        gen_notes_txt = (CREATOR_DIR / "templates/generate_notes_template.py").read_text(encoding="utf-8")
+        self.assertNotIn("sync_to_drive.sync()", gen_notes_txt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

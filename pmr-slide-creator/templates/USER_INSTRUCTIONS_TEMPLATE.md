@@ -30,7 +30,7 @@
    - **สไลด์ทั่วไป (Tier 1 & Tier 2: ~90–93% ของเด็ค)**: กำหนดให้ใช้ **Option B (Ultra-Lean: 6–10 คำต่อ Bullet, รวม 35–45 คำต่อหน้า)** เป็น Default Choice เพื่อสร้างสไลด์ที่โปร่งตา สะอาด สบายตา ทรงพลัง และมี White Card Headroom ด้านล่างการ์ดอย่างน้อย $+1.75"$ ถึง $+3.00"$ เหนือขอบล่าง (Zero-Overflow Guard 100%) โดยคงขนาดฟอนต์ Auditorium Pro (Level 3 Baseline: Heading 16.0 pt Bold, Body 14.0 pt Regular) ไว้อย่างคมชัด
    - **สไลด์ลึกพิเศษ (Tier 3: ~7–10% ของเด็ค)**: สงวนไว้เฉพาะสไลด์สูตรคำนวณชีวกลศาสตร์ละเอียด, ตารางขนาดยา Titration หรือพยาธิสภาพที่เป็นข้อสอบบอร์ด ให้คงเนื้อหา Balanced Precision (12–16 คำ) ไว้ครบ 100% เพื่อไม่ให้ตัวเลขโดสยาและสูตรวิชาการตกหล่น
 2. **สเกลตัวอักษรมาตรฐานสากล (Auditorium Pro Typography Standard - Level 3 Baseline)**:
-   - ใช้ฟอนต์ **`Arial`** สม่ำเสมอทั้งหัวข้อและเนื้อหา (ป้องกัน Serif fallback และสัญลักษณ์ `>` เพี้ยนใน LibreOffice / Google Slides):
+   - ใช้ฟอนต์ **`Arial`** สม่ำเสมอทั้งหัวข้อและเนื้อหา (ป้องกัน Serif fallback และสัญลักษณ์ `>` เพี้ยนใน LibreOffice / Canva / PowerPoint):
      - **Bento Engine Default (`--mode topic`)**: Heading `15.5–16.0 pt` Bold, Body `14.0 pt` Regular (`13.0–13.5 pt` เฉพาะตาราง/Matrix แน่น), Slide Title `21.5–24.0 pt` Bold, Subtitle `13.5 pt` Muted, Footer/Ref `9.0–9.5 pt` + เลขหน้ามุมขวาล่าง `01 / N` บนทุกหน้า
      - **Python Legacy / JC Fallback**: Slide Title `22.0–24.0 pt`, Bullet Heading `16.0–18.0 pt`, Body `14.0–16.5 pt`
 7. **กฎ Visual-First & ห้าม Layout ซ้ำ (Anti-Monotony Rule)**:
@@ -176,8 +176,8 @@
    - **Footer ทุกหน้า:** ซ้ายล่างแสดงเฉพาะเลขหน้าพิมพ์จริง (`Ref: [1] p. 197 | [2] pp. 575–576` — Book Page Only, ห้ามใส่ PDF Page) และขวาล่างแสดงเลขหน้า `01 / N` ทุกหน้า
    - **สไลด์สุดท้าย (`Primary Textbook References`):** แสดงรายชื่อตำราฉบับเต็ม, บท/ช่วงหน้าจริงที่ใช้ทั้งเด็ค, และภาพปกตำราที่สกัดอัตโนมัติ (หรือไอคอนหนังสือมาตรฐานถ้า PDF ไม่มีปก) โดยทุก ID บนสไลด์, `Ref:` Footer, และ References Slide ต้องตรงกัน **1:1 (0 Phantom / 0 Orphan)**
    - เลขหน้าไฟล์ PDF ใช้ตรวจสอบเฉพาะภายใน Audit Dossier และ `claim_registry` เท่านั้น
-6. **มาตรฐานกราฟบน Google Slides & PowerPoint (`fix_pptx_charts_gslides.py`)**:
-   - กราฟ Native ทุกชุดต้องแปลง `<c:multiLvlStrRef>` → `<c:strRef>` (`<c:noMultiLvlLbl val="0"/>`) และแปลงค่าเปอร์เซ็นต์เป็นทศนิยม `0%` ทั้ง XML + embedded `.xlsx` เพื่อป้องกัน Google Slides แสดงแกน Y เป็น `1..8` และตัดเครื่องหมาย `%`
+6. **มาตรฐานกราฟข้ามแพลตฟอร์มสำหรับ Canva & PowerPoint (`fix_pptx_charts_gslides.py`)**:
+   - กราฟ Native ทุกชุดต้องแปลง `<c:multiLvlStrRef>` → `<c:strRef>` (`<c:noMultiLvlLbl val="0"/>`) และแปลงค่าเปอร์เซ็นต์เป็นทศนิยม `0%` ทั้ง XML + embedded `.xlsx` เพื่อป้องกันการแสดงแกน Y เป็น `1..8` และตัดเครื่องหมาย `%` เมื่อนำเข้า Canva, PowerPoint, Keynote หรือ LibreOffice
 7. **ตัวเลขสถิติและค่าทางคลินิกจากตำราต้องยกมาแบบเป๊ะ 100% ห้ามดัดแปลงเด็ดขาด**:
    - เมื่อดึงตัวเลขใดๆ จากตำราใน `./textbook reference/` (เช่น เปอร์เซ็นต์ %, ช่วงตัวเลข range, จุดทศนิยม, ขนาดยา, องศามุมข้อต่อ, ระยะเวลาฟื้นตัว, หรือค่าสถิติ) **ต้องยกตัวเลขตามที่เขียนในตำรามาแบบเป๊ะๆ 100% คำต่อคำ**
    - **ห้ามปัดเศษ (No Rounding)**, **ห้ามแปลงเป็นค่าประมาณคร่าวๆ**, **ห้ามยุบรวมหรือเปลี่ยนขอบเขตช่วงตัวเลข (Range)**, และ **ห้ามแปลงหน่วยหรือคำนวณตัวเลขใหม่เอง** เด็ดขาด (ทั้งบนหน้าสไลด์, ในตาราง, ในบทพูด 1:1 Spoken Script, และใน Staff Q&A Defense Trap)
@@ -256,3 +256,4 @@
 - Chart Data Hygiene & Micro-UX: 1 กราฟ = 1 ตัวหารและ 1 Study Design เท่านั้น; ห้ามผสมสัดส่วนนิ้วกับความชุกโรคร่วมหรือหลายโปรโตคอลบนแกนเดียว; ชื่อแกนต้องไม่กำกวม (เช่น "Trigger Finger in DM" แทน "Diabetes Prevalence"); กราฟแท่งแนวนอนเปรียบเทียบ (1st vs 2nd) ต้องเรียง 1st อยู่เหนือ 2nd ตรงตาม legend ซ้าย->ขวา และล็อก plotArea ให้แกน Y กราฟซ้อนบน-ล่างตรงแนวกัน
 - Verbatim claim_registry & Subtitle Superscript Lock: ฟิลด์ quote ใน claim_registry ต้องยกข้อความจริงจากตำราแบบ verbatim (ห้ามสรุปความ/paraphrase) พร้อมระบุช่วงหน้าจริง (เช่น pp. 586-587); ตัวเลขเชิงสถิติใน Subtitle สไลด์ต้องติด superscript อ้างอิงให้ตรงกับเนื้อหา และบทพูดต้องระบุชนิดการ์ดสีให้ตรงความจริง ("การ์ดแถบสี..." สำหรับพื้นขาวขอบแถบ vs "การ์ดสี..." สำหรับพื้นเต็มสี)
 - Large-PDF Guardrail & Isolated Preview Sandbox: ห้าม Agent 02 หรือ Agent 11 ใช้ read_file เปิดไฟล์ PDF ตำราขนาดใหญ่ตรงๆ (กัน >1M tokens crash) ให้สกัดเฉพาะหน้าเป้าหมายผ่าน PyMuPDF (fitz) หรือ search-textbooks; งานปรับโครงสร้าง/กราฟในเด็คที่ส่งงานแล้ว (Mode 2) ให้สร้างพรีวิวแยกใน audit_buffer/preview_<tag>/ พร้อมภาพเทียบ Before/After ให้ผู้ใช้ยืนยันก่อนแก้ไฟล์จริง
+- Canva-First Delivery & Live Canva Editing: ส่งมอบสไลด์หลักไปยัง Canva (Hybrid .pptx -> Canva) แทน Google Slides จัดเก็บในโฟลเดอร์ Canva แยกตามหัวข้อ (`Topic:` / `10mins` / `JC:`) พร้อมผูก `{{INSTITUTION}} Brand Kit` (`{{CANVA_BRAND_KIT_ID}}`) และบันทึก `canva_manifest.json`; การแก้ไขสดบน Canva (`Mode 3`) ต้องใช้ `edit-design(finalize="keep_open")` พร้อม `replace_speaker_notes` ให้ตรงกับ `PRESENTER_NOTES_MASTER.md` 1:1 และแสดงภาพพรีวิวยืนยันก่อน `commit` เสมอ (Google Drive `sync_to_drive.py` ใช้เฉพาะเมื่อผู้ใช้สั่งเท่านั้น)

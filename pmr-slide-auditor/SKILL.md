@@ -1,6 +1,6 @@
 ---
 name: pmr-slide-auditor
-description: Audits and refines PM&R presentation slides (build_slides.js/.py / .pptx), spoken notes (notes_data_modules/ / PRESENTER_NOTES_MASTER.md), and Google Slides charts against ./textbook reference/*.pdf (or ./source/) and ./USER_INSTRUCTIONS_MASTER.md. Harmonized with Atlas 3-Tier Mesh: runs automated audit-deck gates + independent Agent 11 (Pro PDF 1:1) & Agent 12 (Inherit PNG Contact Sheet) using references/pp_eval_rubric.md for full decks, and supports Interactive Slide-by-Slide Deep Audit with the 8-Element Inline Audit Dossier, Human Choice Gate, and Two-Way Rule Sync (sync-rule).
+description: Audits and refines PM&R presentation slides (build_slides.js/.py / .pptx / live Canva designs via canva_canva MCP), spoken notes (notes_data_modules/ / PRESENTER_NOTES_MASTER.md), and Cross-Viewer/Canva charts against ./textbook reference/*.pdf (or ./source/) and ./USER_INSTRUCTIONS_MASTER.md. Harmonized with Atlas 3-Tier Mesh: runs automated audit-deck gates + independent Agent 11 (Pro PDF 1:1) & Agent 12 (Inherit PNG Contact Sheet) using references/pp_eval_rubric.md for full decks, supports Interactive Slide-by-Slide Deep Audit with the 8-Element Inline Audit Dossier, Human Choice Gate, Two-Way Rule Sync (sync-rule), and Mode 3 Live Canva Post-Import Editing (--target canva).
 ---
 
 # PM&R Board-Level Slide Auditor (`pmr-slide-auditor`)
@@ -29,6 +29,20 @@ Use this skill whenever **auditing, verifying, refining, or fixing slides and sp
    - **Step A (Discovery & Human Choice Gate)**: Always dispatch **`Agent 02` (`[Sub·Pro]`)** to read `USER_INSTRUCTIONS_MASTER.md`, inspect `./textbook reference/*.pdf` via PyMuPDF `fitz` (never `read_file` on whole large PDFs) + `evidence_bundle_raw.json` + `notes_data_modules/`, run Gates 1–4, and return the **8-Element Inline Audit Dossier** (`references/audit_dossier_8_elements.md`) or concrete options (enforcing One Denominator / One Study Design per Chart) for the **Human Choice Gate** before modifying any file.
    - **Step B (Isolated Preview Sandbox for Structural / Chart Redesigns)**: When refining layouts or charts on an existing delivered deck, build an isolated preview first inside `audit_buffer/preview_<tag>/` (`Agent 02 -> Agent 03 -> audit-deck -> Agent 11 [Sub·Pro] + Agent 12 [Sub·Inherit]`) and present a **Before vs. After visual comparison** (rendered PNGs/carousel) for user sign-off **before** modifying canonical production files.
    - **Step C (Production Execution after User Choice)**: Route approved edits through **`Agent 02 [Sub·Pro]` $\rightarrow$ `Agent 03 [Sub·Inherit]` (PDF-Firewalled) $\rightarrow$ `audit-deck` $\rightarrow$ `Agent 11 [Sub·Pro]` + `Agent 12 [Sub·Inherit]`**.
+
+3. **Mode 3: Live Canva Post-Import Edit & Audit (`--target canva`)**:
+   - Use whenever the user asks to edit, refine, or audit slides **directly inside Canva** after `.pptx` import (e.g., *"แก้สไลด์ 5 ใน Canva"*, *"ปรับคำและโน้ตหน้า 8 บน Canva"*).
+   - **Step 1 — Resolve Canva Design**: Read `./canva_manifest.json` first (`canva_design_id`); fallback to user-supplied Canva URL/shortlink (`canva_canva:resolve-shortlink`) or `canva_canva:search-designs`.
+   - **Step 2 — Dispatch Lock by Edit Type**:
+     - **Clinical / Textbook-Grounded Edits** (any claim, number, classification, drug dose, figure, or spoken script change): Preserve the Hard Dispatch Lock — **`Agent 02 [Sub·Pro]`** verifies `./textbook reference/*.pdf` via `fitz` and updates `evidence_bundle` + `PRESENTER_NOTES_MASTER.md` first $\rightarrow$ **`Agent 03 [Sub·Inherit]`** applies edits in Canva.
+     - **Pure Cosmetic / Layout / Typo Tweaks in Canva** (zero new clinical claims/numbers): **`Agent 03 [Sub·Inherit]`** executes the Canva transaction directly.
+   - **Step 3 — Transactional Canva Edit Protocol (`read-design` $\rightarrow$ `edit-design` $\rightarrow$ Preview Gate $\rightarrow$ `commit`)**:
+     1. Open transaction & inspect: `canva_canva:read-design(design_id=..., open_transaction=true, filter={fields: ["design_content", "thumbnails", "presenter_notes"], page_indices: [...]})`.
+     2. For local cropped PNG inserts/replacements: call `canva_canva:create-upload-url` + `python3 ~/.gemini/config/skills/pmr-slide-creator/scripts/canva_upload_helper.py upload --file <png> --upload-url-env ...` to obtain `asset_id`.
+     3. Batch changes via `canva_canva:edit-design(transaction_id=..., page_index=..., operations=[...], finalize="keep_open")`, including **`replace_speaker_notes`** (up to 5,000 chars/slide) whenever spoken scripts change so Canva Speaker Notes stay 1:1 synced with `PRESENTER_NOTES_MASTER.md`.
+     4. **Mandatory Commit Approval Gate**: Show the resulting preview thumbnail + plain-language diff and **STOP** for explicit user approval before calling `edit-design(transaction_id=..., finalize="commit")` (or `"cancel"` if rejected).
+     5. **Post-Commit QA**: Run `Agent 11 [Sub·Pro]` / `Agent 12 [Sub·Inherit]` (and/or `canva-design-feedback` / `canva-brand-check` against `{{INSTITUTION}} Brand Kit` `{{CANVA_BRAND_KIT_ID}}`) for clinical edits.
+   - **Step 4 — Canva MCP Boundaries**: `edit-design` cannot change **font family/typeface** (`Arial` is locked in `.pptx`) or mutate **native chart spreadsheet data series**. State this transparently if requested and route chart-data revisions through Mode 2 (`.pptx` rebuild + re-import) or guide the manual click in Canva.
 
 ---
 
@@ -97,7 +111,7 @@ Use this skill whenever **auditing, verifying, refining, or fixing slides and sp
      - **Portrait / Vertical Figure**: `left_width=Inches(6.65)` to `Inches(7.00)`, `right_left=Inches(7.683)` to `Inches(8.033)`, `right_width=Inches(4.50)` to `Inches(4.85)`, `pic_max_height=Inches(4.48)`, `cap_top_pos=Inches(6.24)`.
      - **Standard Figure (Level 3 Default)**: `left_width=Inches(6.00)`, `right_left=Inches(7.033)`, `right_width=Inches(5.50)`.
      - **Wide / Multi-Panel / High-Detail Figure or Cropped Textbook Table**: Expand the white card to `left_width=Inches(5.10)` to `Inches(5.40)`, `right_left=Inches(6.133)` to `Inches(6.433)`, `right_width=Inches(6.10)` to `Inches(6.40)`, `pic_max_height=Inches(4.30)` to `Inches(4.50)`, `cap_top_pos=Inches(6.24)`.
-4. **Verify Whole-Deck Bounds, Rendered PNGs & Google Slides Charts**:
+4. **Verify Whole-Deck Bounds, Rendered PNGs & Cross-Viewer / Canva Charts**:
    - Use `auto-find-figures find-figures` / `extract-id` / `extract-covers` to replace manual `--bbox` trial-and-error, and inspect every PNG with `read_file`.
    - Run whole-deck bounds + wrapped-text check (`--all`) and render a LibreOffice PNG Contact Sheet:
      ```bash
@@ -141,7 +155,7 @@ Whenever the user gives feedback, adds a new style preference, bans a phrase, or
    ```
    so every future project automatically inherits the newly learned rule!
 
-3. Run `python3 ~/.gemini/config/skills/pmr-slide-auditor/scripts/slide_auditor_cli.py verify-jc-deck --project-dir . --pptx <deck.pptx> --lang en` + `render-slides` when auditing a **Journal Club** deck (verifies bounds, badge overlaps, Arial typography, `01 / N` pagination, 1:1 English notes parity, zero AI slop / ambiguous shorthand, and Google Slides chart XML). Default outputs remain `.pptx` Speaker Notes + `PRESENTER_NOTES_MASTER.md` (`--docx` only when requested).
+3. Run `python3 ~/.gemini/config/skills/pmr-slide-auditor/scripts/slide_auditor_cli.py verify-jc-deck --project-dir . --pptx <deck.pptx> --lang en` + `render-slides` when auditing a **Journal Club** deck (verifies bounds, badge overlaps, Arial typography, `01 / N` pagination, 1:1 English notes parity, zero AI slop / ambiguous shorthand, and Cross-Viewer / Canva chart XML). Default outputs remain `.pptx` Speaker Notes + `PRESENTER_NOTES_MASTER.md` (`--docx` only when requested).
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: pmr-slide-creator
-description: Creates PM&R board-level presentations (.pptx) and 1:1 synced speaker notes (PPTX Notes + PRESENTER_NOTES_MASTER.md; optional --docx on explicit request) in two modes: (1) Topic/Board Lecture Mode (--engine bento, PptxGenJS 16:9 Bento/KPI/Chart/Continuum + 5-Layer Claim-ID + Google Slides Chart Normalizer) from ./textbook reference/ PDFs, and (2) Journal Club Mode (--mode jc) with authentic 4x paper table/figure crops + Red/Teal highlight boxes, Left-Accent/Hero KPI cards, 1-section-per-slide official CASP UK (11 checklists) or NIH NHLBI appraisal forms, conditional Safety & Dropout + Outcome Scale Primer slides, and 100% spoken English presenter notes. Executes via decoupled 4-Agent Pipeline (Agent 02 -> Human Checkpoint 1 -> Agent 03 [PDF-Firewalled] -> audit-deck -> Independent Agent 11 [Pro] + Agent 12 [Inherit] -> Human Checkpoint 2).
+description: Creates PM&R board-level presentations (.pptx -> Canva) and 1:1 synced speaker notes (PPTX Notes + PRESENTER_NOTES_MASTER.md; optional --docx on explicit request) in two modes: (1) Topic/Board Lecture Mode (--engine bento, PptxGenJS 16:9 Bento/KPI/Chart/Continuum + 5-Layer Claim-ID + Cross-Viewer & Canva Chart Normalizer) from ./textbook reference/ PDFs, and (2) Journal Club Mode (--mode jc) with authentic 4x paper table/figure crops + Red/Teal highlight boxes, Left-Accent/Hero KPI cards, 1-section-per-slide official CASP UK (11 checklists) or NIH NHLBI appraisal forms, conditional Safety & Dropout + Outcome Scale Primer slides, and 100% spoken English presenter notes. Delivers to Canva (per-topic folders + canva_manifest.json + {{INSTITUTION}} Brand Kit {{CANVA_BRAND_KIT_ID}}) via decoupled 4-Agent Pipeline (Agent 02 -> Human Checkpoint 1 -> Agent 03 [PDF-Firewalled] -> audit-deck -> Independent Agent 11 [Pro] + Agent 12 [Inherit] -> Human Checkpoint 2).
 ---
 
 # PM&R Slide Creator (`pmr-slide-creator`)
@@ -17,7 +17,7 @@ For interactive slide-by-slide refinement or post-delivery fixes, invoke **`pmr-
 
 1. **Decoupled 4-Role Pipeline (Zero Self-Grading, Zero PDF Hallucination)**:
    - **Role 1 — Evidence & Script Lead (`Agent 02`, `Pro`)**: Reads primary PDFs exclusively (**never** call `read_file` directly on large multi-hundred-page `.pdf` files — always extract targeted pages via `slide_auditor_cli.py search-textbooks` or PyMuPDF `fitz` to prevent `>1M tokens` crashes); locks 100% verbatim atomic claims (including verbatim `quote` text & exact page spans `pp. X–Y` — zero synthesized paraphrases in `claim_registry`) into `evidence_bundle_raw.json`, runs `claim_schema_compiler.py` (`-> evidence_bundle.json`), assigns `Planned Archetype` per slide (`Visual-First` + `Anti-Monotony`), and authors `notes_data_modules/mod*.py` (**Lean Slide, Rich Script**: deep clinical rationales, mechanisms, Q&A Traps, and exact card-type color wording such as `"การ์ดแถบสี..."` for white-bg left-accent cards vs. `"การ์ดสี..."` for full-tinted cards).
-   - **Role 2 — PDF-Firewalled Visual Builder (`Agent 03`, `Inherit`)**: **Never reads textbook PDFs.** Compiles `.pptx` strictly from locked `evidence_bundle.json` + approved figures (`extracted_assets/`), normalizes Google Slides charts (`fix_pptx_charts_gslides.py --pptx <deck.pptx> --evidence evidence_bundle.json` so `bar_colors` auto-map without brittle `chartN.xml` guessing), injects notes into `.pptx` + `PRESENTER_NOTES_MASTER.md`, renders PNGs + Contact Sheet via LibreOffice (`visual_qa_renderer.py`), and verifies layout spacing before review. For horizontal clustered comparison charts (`1st` vs `2nd`), verify visually that `1st` sits chronologically ABOVE `2nd` matching the legend left-to-right, and lock aligned `plotArea` coordinates when stacking charts vertically.
+   - **Role 2 — PDF-Firewalled Visual Builder (`Agent 03`, `Inherit`)**: **Never reads textbook PDFs.** Compiles `.pptx` strictly from locked `evidence_bundle.json` + approved figures (`extracted_assets/`), normalizes charts for Canva & cross-viewer import (`fix_pptx_charts_gslides.py --pptx <deck.pptx> --evidence evidence_bundle.json` so `bar_colors` auto-map without brittle `chartN.xml` guessing), injects notes into `.pptx` + `PRESENTER_NOTES_MASTER.md`, renders PNGs + Contact Sheet via LibreOffice (`visual_qa_renderer.py`), and verifies layout spacing before review. After QA passes, handles Canva delivery (per-topic Canva folder + `canva_manifest.json`). For horizontal clustered comparison charts (`1st` vs `2nd`), verify visually that `1st` sits chronologically ABOVE `2nd` matching the legend left-to-right, and lock aligned `plotArea` coordinates when stacking charts vertically.
    - **Roles 3 & 4 — Parallel Independent QA Gates (`Agent 11 [Pro]` + `Agent 12 [Inherit]`)**: After automated `slide_auditor_cli.py audit-deck` passes (`0` errors), `Agent 11` extracts targeted textbook pages via PyMuPDF `fitz` (never raw `read_file` on large PDFs) to verify `.pptx` + spoken notes + subtitle superscripts 1:1 against primary PDFs + `USER_INSTRUCTIONS_MASTER.md` (`35+35+30 = 100`), while `Agent 12` audits the rendered PNG Contact Sheet via `PPTEval` (`35+35+30 = 100`). Zero self-grading; any post-audit edit loops back cleanly through `Agent 02 -> Agent 03 -> audit-deck -> Agent 11 + Agent 12`.
 
 2. **100% Dynamic Primary Reference — Strict Zero External Info, Verbatim Numbers & Chart Hygiene**:
@@ -49,8 +49,8 @@ python3 ~/.gemini/config/skills/pmr-slide-creator/scripts/slide_creator_cli.py c
 Present the following structured onboarding message in Thai:
 
 1. **ภาพรวมขั้นตอนการทำงาน (2-Stage Workflow Overview)**:
-   - **ระยะที่ 1 (`pmr-slide-creator`)**: เตรียมไฟล์ PDF ใน `./textbook reference/` $\rightarrow$ เลือกโทนสีสไลด์ (Theme Preset) $\rightarrow$ สแกนสารบัญเพื่อเสนอ **เฉพาะตาราง Outline หัวข้อสไลด์** ให้ตรวจก่อน $\rightarrow$ ดึงความจำ `USER_INSTRUCTIONS_MASTER.md` ล่าสุด + สกัดรูปจริงจากตำราสร้างไฟล์ `.pptx` และ `.docx` ฉบับแรก
-   - **ระยะที่ 2 (`pmr-slide-auditor`)**: เมื่อสร้างสไลด์ชุดแรกเสร็จแล้ว ส่งไม้ต่อไปยังสกิล **`pmr-slide-auditor`** เพื่อตรวจละเอียดทีละสไลด์ (Single-Slide Deep Audit) หรือเป็นชุด (Batch Audit) พร้อมซิงก์กฎใหม่สะสมเข้าความจำหลักตลอดเวลา
+   - **ระยะที่ 1 (`pmr-slide-creator`)**: เตรียมไฟล์ PDF ใน `./textbook reference/` $\rightarrow$ เลือกโทนสีสไลด์ (Theme Preset) $\rightarrow$ สแกนสารบัญเพื่อเสนอ **เฉพาะตาราง Outline หัวข้อสไลด์** ให้ตรวจก่อน $\rightarrow$ ดึงความจำ `USER_INSTRUCTIONS_MASTER.md` ล่าสุด + สกัดรูปจริงจากตำราสร้างไฟล์ `.pptx` พร้อม Speaker Notes $\rightarrow$ ตรวจ QA ผ่าน Gate 11/12 แล้วส่งขึ้น **Canva** (โฟลเดอร์แยกตามหัวข้อ + ผูก `{{INSTITUTION}} Brand Kit`) แทน Google Slides
+   - **ระยะที่ 2 (`pmr-slide-auditor`)**: เมื่อสร้างสไลด์ชุดแรกเสร็จแล้ว ส่งไม้ต่อไปยังสกิล **`pmr-slide-auditor`** เพื่อตรวจละเอียดทีละสไลด์ (Single-Slide Deep Audit), ตรวจเป็นชุด (Batch Audit), หรือสั่ง **แก้ไขสดใน Canva (Mode 3)** พร้อมซิงก์กฎใหม่สะสมเข้าความจำหลักตลอดเวลา
 2. **สถานะโฟลเดอร์ `./textbook reference/`**:
    - **หากยังไม่มีไฟล์ PDF ใน `./textbook reference/`**: ระบบได้สร้างโฟลเดอร์ `./textbook reference/` รอไว้ให้แล้ว แจ้งให้ผู้ใช้นำไฟล์ PDF ตำราหลัก (เช่น *Braddom*, *Cuccurullo*, *DeLisa*, *Preston & Shapiro*, CPG) มาวางใน `./textbook reference/` ก่อน แล้วแจ้ง **1) หัวข้อเรื่อง (Topic)** และ **2) ระยะเวลานำเสนอ / จำนวนสไลด์เป้าหมาย**
    - **หากพบไฟล์ PDF ใน `./textbook reference/` แล้ว**: แสดงรายชื่อไฟล์ PDF ที่ตรวจพบทั้งหมดทันที
@@ -92,7 +92,7 @@ python3 ~/.gemini/config/skills/pmr-slide-creator/scripts/slide_creator_cli.py i
 This creates:
 - `build_slides.js` + `package.json` + `icons/` (Bento/Visual-First 16:9 PptxGenJS engine; or `make_presentation.py` when `--engine python` / `--mode jc`)
 - `evidence_bundle_raw.json` (Stage 1 Claim-ID skeleton for `Agent 02`)
-- `generate_presenter_notes.py` + `sync_to_drive.py` + `USER_INSTRUCTIONS_MASTER.md` (with `.pptx` Notes + `PRESENTER_NOTES_MASTER.md` default)
+- `generate_presenter_notes.py` + `canva_manifest.json` (default `brand_kit_id: "{{CANVA_BRAND_KIT_ID}}"`) + `USER_INSTRUCTIONS_MASTER.md` + `sync_to_drive.py` (manual opt-in backup only)
 - `extracted_assets/`, `notes_data_modules/`, and `audit_buffer/` directories
 
 ---
@@ -112,11 +112,29 @@ This creates:
 
 ---
 
-### Step 4: Human Checkpoint 2 — Deliver Drive Link, Contact Sheet & Handoff to `pmr-slide-auditor`
+### Step 4: Human Checkpoint 2 — Deliver to Canva, Contact Sheet & Handoff to `pmr-slide-auditor`
 
-1. Report exact `.pptx` path, `PRESENTER_NOTES_MASTER.md`, Google Drive link (`sync_to_drive.py` / `gdrive mutate upload`), Contact Sheet PNG, and independent `Agent 11` + `Agent 12` scores.
-2. Provide ready-to-copy commands if the user wants targeted slide-by-slide edits via **`pmr-slide-auditor`**:
+> **Default Platform Lock**: Deliver to **Canva** (`canva_canva` MCP), NOT Google Slides (`gslides`). Run `sync_to_drive.py` / Google Drive upload ONLY when the user explicitly requests a Drive backup.
+
+1. **Import `.pptx` into Canva & Bind `canva_manifest.json`** *(Note: `canva_canva:create-upload-url` supports image/PDF/media assets only and rejects `.pptx` with `HTTP 400 Unsupported file format PPTX`)*:
+   - **Option A — Automated CLI Import (`@canva/cli` `v2.20.1+`, requires `canva login` once)**:
+     ```bash
+     canva api design-imports create --file <deck.pptx> --title "<Presentation Title>" \
+       --mime-type "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+     canva api design-imports get <jobId>
+     ```
+   - **Option B — Zero-Install Hybrid Fallback (Works Immediately)**: Prompt the user to drag-and-drop the QA-passed `<deck.pptx>` into Canva once, then locate it via `canva_canva:search-designs`.
+   - **Organize Per-Topic Canva Folder (Rule 1.A)**: Check `canva_canva:search-folders` for `Topic: <Title>` / `10mins <Title>` / `JC: <Title>`; create via `canva_canva:create-folder(parent_folder_id="root")` if missing, and file the design via `canva_canva:move-item-to-folder`.
+   - **Bind Manifest**: Run:
+     ```bash
+     python3 ~/.gemini/config/skills/pmr-slide-creator/scripts/canva_upload_helper.py bind-manifest \
+       --project-dir . --design-id <D...> --folder-id <F...> --folder-name "<folder>" \
+       --edit-url "<edit_url>" --view-url "<view_url>" --pptx "<deck.pptx>" --import-method "<canva_cli|drag_drop>"
+     ```
+2. **Deliverables Summary**: Report **Canva `edit_url` & `view_url`**, Canva folder name, `canva_manifest.json`, local `.pptx` path, `PRESENTER_NOTES_MASTER.md`, Contact Sheet PNG, and independent `Agent 11` + `Agent 12` scores.
+3. **Ready-to-Copy Handoff Commands for `pmr-slide-auditor`**:
    - **ตรวจละเอียดรายหน้า (Interactive Deep Audit)**: พิมพ์ **`audit สไลด์ X ด้วย pmr-slide-auditor`**
+   - **แก้ไขสไลด์ใน Canva โดยตรง (Mode 3 Live Canva Edit)**: พิมพ์ **`แก้สไลด์ X ใน Canva ด้วย pmr-slide-auditor`**
 
 ---
 

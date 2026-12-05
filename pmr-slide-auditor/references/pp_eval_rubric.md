@@ -14,7 +14,7 @@ Independent Tier 3 Quality Gates (`Agent 11` & `Agent 12`) MUST score every deli
 - **Zero-Mixing:** Claims attributed to the exact source book & printed page (`1:1` PDF-to-`.pptx` audit).
 - **Structural Parity (`verify_verbatim.py`):** `0` phantom footers, `0` orphaned superscripts, `0` digit-adjacent superscripts (`A1²`), `0` unexpanded `[[k]]` tokens, exact Deck ↔ References Slide parity.
 - **Subtitle Quantitative Tagging:** Quantitative takeaways in subtitles carry matching superscripts where clinically ambiguous (`-0.5` if omitted).
-- **Google Slides Chart Compatibility:** `<c:strRef>`, `<c:noMultiLvlLbl val="0"/>`, and decimal `0%` across XML + `.xlsx` (`-2.0` if broken).
+- **Cross-Viewer & Canva Chart Compatibility:** `<c:strRef>`, `<c:noMultiLvlLbl val="0"/>`, and decimal `0%` across XML + `.xlsx` (`-2.0` if broken).
 
 ### 3. Clinical Pedagogical Depth & Anti-Slop (`30` pts)
 - **Lean Slide, Rich Script:** Concise `8–12` word cards; deep mechanisms, contraindications, and Staff Q&A Traps live in Speaker Notes.

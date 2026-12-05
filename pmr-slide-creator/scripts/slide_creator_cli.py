@@ -3,7 +3,7 @@
 CLI Helper for pmr-slide-creator skill:
 1. check-ready: Inspects ./textbook reference/ folder and prints onboarding readiness status.
 2. scan-refs: Scans PDFs in ./textbook reference/ for TOC/headings/keywords to build the Step 1 Slide Outline.
-3. init-project: Initializes make_presentation.py, generate_presenter_notes.py, sync_to_drive.py, and USER_INSTRUCTIONS_MASTER.md.
+3. init-project: Initializes make_presentation.py, generate_presenter_notes.py, canva_manifest.json, sync_to_drive.py (manual opt-in), and USER_INSTRUCTIONS_MASTER.md.
 """
 
 import argparse
@@ -252,6 +252,24 @@ def cmd_init_project(args):
             print(f"CREATED: {raw_skeleton}")
     else:
         template_map.insert(0, ("make_presentation_template.py", "make_presentation.py"))
+
+    folder_prefix = "JC" if mode == "jc" else "Topic"
+    canva_manifest_path = os.path.join(project_dir, "canva_manifest.json")
+    if not os.path.exists(canva_manifest_path) or args.overwrite:
+        manifest = {
+            "canva_design_id": "",
+            "canva_folder_id": "",
+            "canva_folder_name": f"{folder_prefix}: {args.topic}",
+            "brand_kit_id": "{{CANVA_BRAND_KIT_ID}}",
+            "edit_url": "",
+            "view_url": "",
+            "source_pptx": pptx_name,
+            "import_method": "",
+            "last_synced_at": "",
+        }
+        with open(canva_manifest_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
+        print(f"CREATED: {canva_manifest_path}")
 
     for src_name, dst_name in template_map:
         src_path = os.path.join(TEMPLATES_DIR, src_name)

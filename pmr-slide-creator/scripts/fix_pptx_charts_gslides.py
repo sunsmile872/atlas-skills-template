@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Google Slides & Cross-Viewer Chart XML Normalizer for PptxGenJS Decks.
-Fixes PptxGenJS 4.x chart incompatibilities in Google Slides:
+Cross-Viewer & Canva Chart XML Normalizer for PptxGenJS Decks.
+Fixes PptxGenJS 4.x chart incompatibilities for Canva, PowerPoint, Keynote, and LibreOffice:
   1. Converts <c:cat><c:multiLvlStrRef> -> standard <c:cat><c:strRef> + <c:strCache>
-     and sets <c:noMultiLvlLbl val="0"/> on <c:catAx> so Google Slides renders actual
+     and sets <c:noMultiLvlLbl val="0"/> on <c:catAx> so viewers render actual
      Y-axis category labels instead of falling back to 1, 2, 3...
   2. Converts integer 0..100 percentages with custom 0"%" format into standard decimal
      values (0.00..1.00) with formatCode="0%" across chart XML + embedded xlsx so '%'
-     renders cleanly in Google Slides, PowerPoint, Keynote, and LibreOffice.
+     renders cleanly in Canva, PowerPoint, Keynote, and LibreOffice.
   3. Supports optional per-bar custom <c:dPt> colors on target chart indices.
 """
 
@@ -255,7 +255,7 @@ def normalize_pptx_charts(
 
 
 def check_pptx_charts(pptx_path: Path) -> list[str]:
-    """Return list of Google-Slides chart compatibility issues found in ppt/charts/chart*.xml."""
+    """Return list of Cross-Viewer / Canva chart compatibility issues found in ppt/charts/chart*.xml."""
     issues: list[str] = []
     with zipfile.ZipFile(pptx_path, "r") as zin:
         for name in sorted(zin.namelist()):
@@ -263,14 +263,14 @@ def check_pptx_charts(pptx_path: Path) -> list[str]:
                 continue
             raw = zin.read(name).decode("utf-8", errors="ignore")
             if "multiLvlStrRef" in raw:
-                issues.append(f"{name}: contains <c:multiLvlStrRef> (breaks Google Slides Y-axis labels)")
+                issues.append(f"{name}: contains <c:multiLvlStrRef> (breaks cross-viewer/Canva Y-axis labels)")
             if 'formatCode="0&quot;%&quot;"' in raw or 'formatCode=\'0"%"\'' in raw:
-                issues.append(f"{name}: contains integer 0\"%\" formatCode (drops % on Google Slides)")
+                issues.append(f"{name}: contains integer 0\"%\" formatCode (drops % in cross-viewer/Canva import)")
     return issues
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Fix or verify PptxGenJS chart XML for Google Slides compatibility")
+    parser = argparse.ArgumentParser(description="Fix or verify PptxGenJS chart XML for Cross-Viewer / Canva compatibility")
     parser.add_argument("--pptx", required=True)
     parser.add_argument("--out", default="", help="Optional output PPTX path (defaults to in-place update)")
     parser.add_argument("--evidence", default="", help="Optional evidence_bundle.json to auto-resolve chart bar_colors")
@@ -282,11 +282,11 @@ def main():
     if args.check:
         issues = check_pptx_charts(in_path)
         if issues:
-            print(f"FAILED: {len(issues)} Google Slides chart compatibility issue(s):")
+            print(f"FAILED: {len(issues)} Cross-Viewer / Canva chart compatibility issue(s):")
             for iss in issues:
                 print(f"  - {iss}")
             sys.exit(1)
-        print(f"PASS 100%: All chart XMLs in {in_path.name} are Google-Slides compatible (<c:strRef> + 0%).")
+        print(f"PASS 100%: All chart XMLs in {in_path.name} are Cross-Viewer / Canva compatible (<c:strRef> + 0%).")
         return
 
     out_path = Path(args.out) if args.out else in_path
