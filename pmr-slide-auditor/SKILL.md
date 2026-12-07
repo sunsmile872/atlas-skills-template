@@ -43,6 +43,7 @@ Use this skill whenever **auditing, verifying, refining, or fixing slides and sp
      4. **Mandatory Commit Approval Gate**: Show the resulting preview thumbnail + plain-language diff and **STOP** for explicit user approval before calling `edit-design(transaction_id=..., finalize="commit")` (or `"cancel"` if rejected).
      5. **Post-Commit QA**: Run `Agent 11 [Sub·Pro]` / `Agent 12 [Sub·Inherit]` (and/or `canva-design-feedback` / `canva-brand-check` against `{{INSTITUTION}} Brand Kit` `{{CANVA_BRAND_KIT_ID}}`) for clinical edits.
    - **Step 4 — Canva MCP Boundaries**: `edit-design` cannot change **font family/typeface** (`Arial` is locked in `.pptx`) or mutate **native chart spreadsheet data series**. State this transparently if requested and route chart-data revisions through Mode 2 (`.pptx` rebuild + re-import) or guide the manual click in Canva.
+   - **Step 5 — Canva Post-Edit Sync Guard**: Whenever auditing/editing a Canva deck after manual user splits or edits, automatically check and flag: (1) duplicated Speaker Notes across split pages $\rightarrow$ propose clean page-matched split, (2) bottom-right `01 / N` pagination vs. actual `page_count`, and (3) Thai/English typos & superscript book-ID attribution while preserving the resident's natural spoken voice 100%.
 
 ---
 
@@ -134,7 +135,7 @@ Use this skill whenever **auditing, verifying, refining, or fixing slides and sp
 ### Gate 4: Flowing Clinical Paragraphs & Transition Hook
 1. **Flowing Clinical Paragraphs (Rich Clinical Storytelling for Grand Rounds 75–90 Min)**:
    - Presenter notes are formatted as natural, articulate clinical paragraphs averaging **~45–50 seconds per slide** (~90–120 words), resulting in ~72–75 minutes for ~88 slides, leaving 15 minutes for Q&A with faculty.
-   - **Zero Numbered Lists**: NEVER insert numbered bullets (1., 2., 3., 4., 5.) in spoken scripts.
+   - **Allowed Signposts vs. Zero Robotic Lists**: Light spoken signposts (`1. 2. 3. 4.`) are permitted in `script` specifically on 3–4 item Differential Diagnosis / list slides to pace live delivery; avoid numbered lists on narrative/mechanism slides and strictly ban `Step 1..4` recitals.
    - **Figure-Guided Narrative**: Guide the audience organically through on-screen diagrams, figures, and comparison panels (e.g., *"ภาพด้านบน...", "กราฟทางขวา..."*).
 2. **Standard 21 (Zero Robotic Header Recital)**:
    - **Never** read the English bullet heading aloud at the start of a sentence. Weave the concept naturally into physician-to-physician spoken Thai.
