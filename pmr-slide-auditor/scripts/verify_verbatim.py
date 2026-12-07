@@ -21,7 +21,7 @@ from pptx import Presentation
 from pptx.oxml.ns import qn
 
 UNIVERSAL_BANNED = [
-    (r"\blandmark\b", "Banned word 'Landmark'"),
+    (r"(?:\blandmark\s+(?:rct|trial|study|paper|publication)\b|ระดับ\s*landmark)", "Banned hype phrase 'Landmark study/RCT' (anatomical landmark is allowed)"),
     (r"\bworkhorse\b", "Banned slang 'Workhorse'"),
     (r"\baxiom\b", "Banned word 'Axiom'"),
     (r"\bcrucial\b|\bparamount\b|\bdelve\b|\btestament\b|\bgame[- ]changer\b", "Banned AI hype lexicon"),

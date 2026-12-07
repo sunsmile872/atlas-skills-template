@@ -14,7 +14,8 @@ Independent Tier 3 Quality Gates (`Agent 11` & `Agent 12`) MUST score every deli
 - **Zero-Mixing:** Claims attributed to the exact source book & printed page (`1:1` PDF-to-`.pptx` audit).
 - **Structural Parity (`verify_verbatim.py`):** `0` phantom footers, `0` orphaned superscripts, `0` digit-adjacent superscripts (`A1²`), `0` unexpanded `[[k]]` tokens, exact Deck ↔ References Slide parity.
 - **Subtitle Quantitative Tagging:** Quantitative takeaways in subtitles carry matching superscripts where clinically ambiguous (`-0.5` if omitted).
-- **Cross-Viewer & Canva Chart Compatibility:** `<c:strRef>`, `<c:noMultiLvlLbl val="0"/>`, and decimal `0%` across XML + `.xlsx` (`-2.0` if broken).
+- **Cross-Viewer, Canva Chart & No Silent Chart-to-KPI Downgrade:** `<c:strRef>`, `<c:noMultiLvlLbl val="0"/>`, and decimal `0%` across XML + `.xlsx` (`-2.0` if broken); deduct `-2.0` if `>= 3` values on the same denominator & study design are silently downgraded to Hero KPI without user approval.
+- **Chronological Safety Flow & 1:1 Bullet-to-Script Priority Order:** Procedure complications MUST follow (never precede) their procedure, and spoken scripts must follow the exact priority order of on-screen card bullets (`-0.5` to `-1.0` if inverted).
 
 ### 3. Clinical Pedagogical Depth & Anti-Slop (`30` pts)
 - **Lean Slide, Rich Script:** Concise `8–12` word cards; deep mechanisms, contraindications, and Staff Q&A Traps live in Speaker Notes.
@@ -31,7 +32,8 @@ Evaluated directly on rendered LibreOffice PNGs & Contact Sheet (`visual_qa_rend
 - Auditorium-ready typography (`14.0 pt` primary / `13.0–13.5 pt` dense grids; `Arial` with zero serif/glyph fallback), crisp line wrapping, legible `Ref:` footer & bottom-right `01 / N` pagination, clear superscript hierarchy.
 
 ### 2. Design — Layout Variety, Spacing & Visual Rhythm (`35` pts)
-- **Visual-First & Anti-Monotony:** `>= 50%` visual/chart/figure/diagram slides, `0` consecutive 3-slide identical archetypes, alternating `figure_side` (`left`/`right`/`top`).
+- **Visual-First & Anti-Monotony:** `>= 50%` visual/chart/figure/diagram slides, `0` consecutive 3-slide identical archetypes, alternating `figure_side` (`left`/`right`/`top`), `0` Kitchen-Sink 2×2 grids mixing unrelated categories, and clinical-topic (not author-surname) 2-column headers (omitting redundant top Slide Title when headers cover both halves).
+- **Scannable Card Bullets & Clean White-Card Aesthetic:** Deduct `-1.0` to `-2.0` per card packing `>= 2` regimens/steps/risks into semicolon/comma prose instead of line-broken `•` bullets (with explicit `Solutions` subheading when pairing risks + mitigations); prefer pure `#FFFFFF` cards with semantic left accent bars over full tinted fills.
 - **Zero Collisions or Overflows:** `0` clipped text, `0` card/divider overflows, `0` title-vs-badge collisions (`callout_badge`), `0` truncated chart Y-axis labels, `0` misaligned table highlight boxes (`--mode jc`).
 
 ### 3. Coherence — Figures, Palette & Reference Symmetry (`30` pts)
