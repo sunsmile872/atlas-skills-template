@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -56,8 +57,15 @@ class Phase5LiveSkillsTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
 
     def test_02_live_audit_deck_on_v2_8(self):
-        res = subprocess.run(
-            [
+        # Trigger_Finger_Full_17_v2_8.pptx is the frozen 17-slide baseline matching notes_data_modules/
+        # (live Canva deck & PRESENTER_NOTES_MASTER.md may advance to 20-26+ slides in Mode 3).
+        with tempfile.TemporaryDirectory() as tmp:
+            md_arg = str(V28_MD)
+            if not (V28_MD.exists() and len(re.findall(r"^###\s+Slide\s+\d+", V28_MD.read_text(encoding="utf-8"), flags=re.MULTILINE)) == 17):
+                dummy_md = Path(tmp) / "skip_diverged_canva_md.md"
+                dummy_md.write_text("", encoding="utf-8")
+                md_arg = str(dummy_md)
+            cmd = [
                 sys.executable,
                 str(AUDITOR_CLI),
                 "audit-deck",
@@ -68,18 +76,16 @@ class Phase5LiveSkillsTests(unittest.TestCase):
                 "--evidence",
                 str(V28_JSON),
                 "--md",
-                str(V28_MD),
+                md_arg,
                 "--notes-dir",
                 str(V28_MODS),
                 "--profile",
                 "pmr_board",
-            ],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
-        self.assertIn("PASS 100%", res.stdout)
-        self.assertIn("PASS: Whole-deck bounds clean", res.stdout)
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+            self.assertIn("PASS 100%", res.stdout)
+            self.assertIn("PASS: Whole-deck bounds clean", res.stdout)
 
     def test_03_new_phase5_fault_injections(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -401,6 +407,118 @@ class Phase5LiveSkillsTests(unittest.TestCase):
         # Verify generate_notes_template.py does NOT auto-trigger sync_to_drive.sync()
         gen_notes_txt = (CREATOR_DIR / "templates/generate_notes_template.py").read_text(encoding="utf-8")
         self.assertNotIn("sync_to_drive.sync()", gen_notes_txt)
+
+    def test_08_style_dna_v3_warnings(self):
+        """Fault-injection & clean-pass test for Slide Craft v3 Style DNA advisory checks."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            # 1. Fault injection: Cross-Book Stat-Spam + Semicolon Prose + Monolithic >550-char Note
+            bad_pptx = tdir / "style_dna_bad.pptx"
+            prs = Presentation()
+            prs.slide_width = 12192000
+            prs.slide_height = 6858000
+            blank = prs.slide_layouts[6]
+            s1 = prs.slides.add_slide(blank)
+            tb1 = s1.shapes.add_textbox(500000, 500000, 9000000, 1000000)
+            tb1.text_frame.text = "Cover Title"
+            f1 = s1.shapes.add_textbox(9500000, 6400000, 2000000, 350000)
+            f1.text_frame.text = "01 / 02"
+            s1.notes_slide.notes_text_frame.text = (
+                "[00:00 - 00:30] Cover\n\n【บทพูดบรรยาย】:\nสวัสดีครับวันนี้จะนำเสนอเรื่องสั้นๆ\n\n"
+                "【Staff Q&A Trap】:\nQ: Test?\nA: Yes.\n\n【Transition】: ถัดไปครับ"
+            )
+
+            s2 = prs.slides.add_slide(blank)
+            tb2 = s2.shapes.add_textbox(500000, 1000000, 9000000, 2500000)
+            tb2.text_frame.text = "Up to 87%¹; Evans 73%²; Patel 66% vs 84%²"
+            f2 = s2.shapes.add_textbox(500000, 6400000, 11000000, 350000)
+            f2.text_frame.text = "Ref: [1] p. 198 | [2] p. 577    02 / 02"
+            mono_script = "ข้อความบรรยายต่อเนื่องแบบไม่มีการขึ้นย่อหน้าใหม่เลยเพื่อทดสอบระบบแจ้งเตือนย่อหน้ายาวเกินกำหนด " * 10
+            s2.notes_slide.notes_text_frame.text = (
+                f"[00:30 - 01:30] Outcomes\n\n【บทพูดบรรยาย】:\n{mono_script.strip()}\n\n"
+                "【Staff Q&A Trap】:\nQ: Test?\nA: Yes.\n\n【Transition】: จบครับ"
+            )
+            prs.save(str(bad_pptx))
+
+            ev_path = tdir / "ev.json"
+            ev_path.write_text(
+                json.dumps(
+                    {
+                        "slides": [
+                            {"slide_id": 1, "archetype": "dark_hero_title", "title": "Cover Title"},
+                            {
+                                "slide_id": 2,
+                                "archetype": "bento_2col_care",
+                                "title": "Outcomes",
+                                "footnote": "[2] p. 577",
+                                "allowed_label_numbers": ["85", "85%", "87", "87%", "73", "73%", "66", "66%", "84", "84%"],
+                            },
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            md_path = tdir / "notes.md"
+            md_path.write_text("", encoding="utf-8")
+
+            res_bad = subprocess.run(
+                [
+                    sys.executable,
+                    str(LIVE_VV),
+                    "--evidence",
+                    str(ev_path),
+                    "--pptx",
+                    str(bad_pptx),
+                    "--md",
+                    str(md_path),
+                    "--profile",
+                    "pmr_board",
+                    "--strict-warnings",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(res_bad.returncode, 0, msg=res_bad.stdout + res_bad.stderr)
+            self.assertIn("Single-Source Stat Anchor", res_bad.stdout)
+            self.assertIn("Scannable Bullets: semicolon", res_bad.stdout)
+            self.assertIn("Presenter-Chunked Notes", res_bad.stdout)
+
+            # 2. Clean pass: Single-book stat, 0 semicolons, chunked short paragraphs
+            good_pptx = tdir / "style_dna_good.pptx"
+            tb2.text_frame.text = "Open release ≥ 85% overall²\nAvoid thumb & index²"
+            f2.text_frame.text = "Ref: [2] p. 577    02 / 02"
+            chunked_script = (
+                "ย่อหน้าแรกอธิบายอัตราการหายขาดจากตำราหลักเพียงเล่มเดียวอย่างชัดเจน\n\n"
+                "ย่อหน้าสองสรุปข้อควรระวังในการเลือกตำแหน่งนิ้วและแนวทางดูแลหลังผ่าตัด"
+            )
+            s2.notes_slide.notes_text_frame.text = (
+                f"[00:30 - 01:30] Outcomes\n\n【บทพูดบรรยาย】:\n{chunked_script}\n\n"
+                "【Staff Q&A Trap】:\nQ: Test?\nA: Yes.\n\n【Transition】: จบครับ"
+            )
+            prs.save(str(good_pptx))
+
+            res_good = subprocess.run(
+                [
+                    sys.executable,
+                    str(LIVE_VV),
+                    "--evidence",
+                    str(ev_path),
+                    "--pptx",
+                    str(good_pptx),
+                    "--md",
+                    str(md_path),
+                    "--profile",
+                    "pmr_board",
+                    "--strict-warnings",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_good.returncode, 0, msg=res_good.stdout + res_good.stderr)
+            self.assertNotIn("Single-Source Stat Anchor", res_good.stdout)
+            self.assertNotIn("Scannable Bullets: semicolon", res_good.stdout)
+            self.assertNotIn("Presenter-Chunked Notes", res_good.stdout)
 
 
 if __name__ == "__main__":

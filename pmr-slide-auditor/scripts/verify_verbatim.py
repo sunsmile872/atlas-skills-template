@@ -452,6 +452,22 @@ def main():
             if re.search(pat, full_content):
                 warnings.append(f"Slide {s_num:02d}: {msg}")
 
+        # 3c. Slide Craft v3 Style DNA Advisory Checks (Single-Source Stat Anchor + Zero-Semicolon Bullets)
+        if arch != "references_slide" and s_num > 1:
+            semicolon_flagged = False
+            for blk in item["content"]:
+                pcts = re.findall(r"\d+(?:\.\d+)?%", blk)
+                blk_sups = {UNICODE_SUP[ch] for ch in blk if ch in UNICODE_SUP}
+                if len(pcts) >= 3 and len(blk_sups) >= 2:
+                    warnings.append(
+                        f"Slide {s_num:02d}: Single-Source Stat Anchor: mixed percentages ({len(pcts)}) across multiple books {sorted(blk_sups)} in one block"
+                    )
+                if not semicolon_flagged and ";" in blk and not blk.strip().startswith("Source:"):
+                    semicolon_flagged = True
+                    warnings.append(
+                        f"Slide {s_num:02d}: Scannable Bullets: semicolon ';' found in body card; split into separate bullet lines"
+                    )
+
         # 4. Unexpanded tokens & digit-adjacent superscripts
         issues.extend(item["token_errors"])
         issues.extend(item["adj_errors"])
@@ -546,6 +562,10 @@ def main():
                 issues.append(f"Notes Slide {s_num:02d}: Page reference '(p./pp. N)' leaked into spoken script")
             if re.search(r"(?:^|\n)\s*\d+[\.)]\s+", scr):
                 issues.append(f"Notes Slide {s_num:02d}: Numbered list bullet in spoken script (must flow naturally)")
+            if len(scr) > 550 and "\n\n" not in scr:
+                warnings.append(
+                    f"Notes Slide {s_num:02d}: Presenter-Chunked Notes: script is a single {len(scr)}-char block; split into 2-4 short paragraphs"
+                )
 
         # Cumulative timestamp vs Slide 1 stated duration sanity check
         s1_scr = scripts_by_slide.get(1, "")
