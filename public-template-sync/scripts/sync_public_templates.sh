@@ -6,18 +6,23 @@ SKILLS_TEMPLATE_DIR="${ATLAS_SKILLS_TEMPLATE_DIR:-$HOME/Gemini Antigravity/atlas
 ATLAS_TEMPLATE_DIR="${ATLAS_TEMPLATE_DIR:-$HOME/Gemini Antigravity/atlas-orchestrator-template}"
 SKILLS_SRC_DIR="${ATLAS_SKILLS_SRC_DIR:-$HOME/.gemini/config/skills}"
 
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/atlas-public-template-sync"
+LAST_ORCH_SHA_FILE="$STATE_DIR/last_orch_blueprint_sha"
+BLUEPRINT_PATHS=(AGENTS.md index.html README.md)
+
 MODE="all"
 DRY_RUN=false
 AUTO_YES=false
 
 for arg in "$@"; do
   case "$arg" in
-    --check)   MODE="check" ;;
-    --skills)  MODE="skills" ;;
-    --atlas)   MODE="atlas" ;;
-    --all)     MODE="all" ;;
-    --dry-run) DRY_RUN=true ;;
-    --yes|-y)  AUTO_YES=true ;;
+    --check)            MODE="check" ;;
+    --skills)           MODE="skills" ;;
+    --atlas)            MODE="atlas" ;;
+    --all)              MODE="all" ;;
+    --mark-atlas-synced) MODE="mark_atlas" ;;
+    --dry-run)          DRY_RUN=true ;;
+    --yes|-y)           AUTO_YES=true ;;
     -h|--help)
       cat << 'EOF'
 Usage: sync_public_templates.sh [--check | --skills | --atlas | --all] [--dry-run] [--yes]
@@ -54,6 +59,17 @@ run_generic_privacy_gate() {
   fi
 }
 
+record_atlas_synced_sha() {
+  if [[ -d "$ORCHESTRATOR_DIR/.git" ]]; then
+    local cur_sha
+    cur_sha="$(git -C "$ORCHESTRATOR_DIR" rev-list -1 HEAD -- "${BLUEPRINT_PATHS[@]}" 2>/dev/null || true)"
+    if [[ -n "$cur_sha" ]]; then
+      mkdir -p "$STATE_DIR"
+      printf '%s\n' "$cur_sha" > "$LAST_ORCH_SHA_FILE"
+    fi
+  fi
+}
+
 cmd_check() {
   local skills_needed="false"
   local atlas_needed="false"
@@ -85,7 +101,7 @@ cmd_check() {
     skills_reason="template repo not found ($SKILLS_TEMPLATE_DIR)"
   fi
 
-  # 2. Check atlas-orchestrator-template uncommitted edits or newer blueprint files in atlas-orchestrator
+  # 2. Check atlas-orchestrator-template uncommitted edits or unported blueprint changes in atlas-orchestrator
   if [[ -d "$ATLAS_TEMPLATE_DIR/.git" ]]; then
     local tpl_status
     tpl_status="$(git -C "$ATLAS_TEMPLATE_DIR" status --short)"
@@ -95,12 +111,26 @@ cmd_check() {
       atlas_needed="true"
       atlas_reason="$tcnt uncommitted change(s) ready to push"
     elif [[ -d "$ORCHESTRATOR_DIR/.git" ]]; then
-      local orch_ts tpl_ts
-      orch_ts="$(git -C "$ORCHESTRATOR_DIR" log -1 --format=%ct -- AGENTS.md index.html README.md scripts/ 2>/dev/null || echo 0)"
-      tpl_ts="$(git -C "$ATLAS_TEMPLATE_DIR" log -1 --format=%ct 2>/dev/null || echo 0)"
-      if [[ "$orch_ts" -gt "$tpl_ts" ]]; then
+      local orch_dirty cur_sha saved_sha
+      orch_dirty="$(git -C "$ORCHESTRATOR_DIR" status --short -- "${BLUEPRINT_PATHS[@]}" 2>/dev/null || true)"
+      cur_sha="$(git -C "$ORCHESTRATOR_DIR" rev-list -1 HEAD -- "${BLUEPRINT_PATHS[@]}" 2>/dev/null || true)"
+      saved_sha="$(cat "$LAST_ORCH_SHA_FILE" 2>/dev/null || true)"
+      if [[ -n "$orch_dirty" ]]; then
         atlas_needed="true"
-        atlas_reason="orchestrator blueprint files committed more recently than template (review generic delta)"
+        atlas_reason="uncommitted orchestrator blueprint edits (AGENTS.md/index.html/README.md)"
+      elif [[ -n "$saved_sha" && -n "$cur_sha" ]]; then
+        if [[ "$cur_sha" != "$saved_sha" ]]; then
+          atlas_needed="true"
+          atlas_reason="orchestrator blueprint commit ($cur_sha) differs from last synced ($saved_sha)"
+        fi
+      else
+        local orch_ts tpl_ts
+        orch_ts="$(git -C "$ORCHESTRATOR_DIR" log -1 --format=%ct -- "${BLUEPRINT_PATHS[@]}" 2>/dev/null || echo 0)"
+        tpl_ts="$(git -C "$ATLAS_TEMPLATE_DIR" log -1 --format=%ct 2>/dev/null || echo 0)"
+        if [[ "$orch_ts" -gt "$tpl_ts" ]]; then
+          atlas_needed="true"
+          atlas_reason="orchestrator blueprint files committed more recently than template (review generic delta)"
+        fi
       fi
     fi
   else
@@ -141,6 +171,7 @@ cmd_sync_atlas() {
   status="$(git -C "$ATLAS_TEMPLATE_DIR" status --short)"
   if [[ -z "$status" ]]; then
     echo "✅ No uncommitted changes in $ATLAS_TEMPLATE_DIR."
+    record_atlas_synced_sha
     return 0
   fi
 
@@ -171,12 +202,14 @@ cmd_sync_atlas() {
   else
     echo "⚠️  Committed locally, but no 'origin' remote is configured in $ATLAS_TEMPLATE_DIR."
   fi
+  record_atlas_synced_sha
 }
 
 case "$MODE" in
-  check)  cmd_check ;;
-  skills) cmd_sync_skills ;;
-  atlas)  cmd_sync_atlas ;;
+  check)      cmd_check ;;
+  skills)     cmd_sync_skills ;;
+  atlas)      cmd_sync_atlas ;;
+  mark_atlas) record_atlas_synced_sha && echo "✅ Recorded current orchestrator blueprint SHA as synced." ;;
   all)
     cmd_sync_skills
     cmd_sync_atlas
