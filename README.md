@@ -3,8 +3,8 @@
 Personal vault storing all custom-built and curated skills for Antigravity, Claude Code, and agentic workflows.
 This vault is automatically synchronized in real-time from macOS via a lightweight background daemon whenever skills are created, modified, or removed.
 
-**Total Skills**: 49  
-**Last Synchronized**: 2026-12-15 20:15:39  
+**Total Skills**: 50  
+**Last Synchronized**: 2026-12-15 20:41:32  
 
 ---
 
@@ -46,6 +46,7 @@ This vault is automatically synchronized in real-time from macOS via a lightweig
 | **`project-handoff`** | Prepares, summarizes, and exports a software project's full technical context, domain calibrations, git state, solved bugs, user guidelines, and deployment instructions into a standardized PROJECT_HANDOFF.md file. Use whenever the user requests a project handoff, wants to export or migrate project context to a new project or fresh chat, or document project state for another developer or AI assistant. |
 | **`prototype`** | Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like. |
 | **`ps5-jailbreak-ops`** | Comprehensive operations, payload injection, online file transfer, database repair, and troubleshooting suite for jailbroken PlayStation 5 consoles (Firmware 13.40 / Relapse exploit chain). Use whenever the user asks to inject payloads, check PS5 health/services, transfer games or .exfat images over the local network, fix missing/stuck homebrew apps (Payload Manager, PS4Mount, Orbit Store, ShadowMount Plus), or purge corrupted ghost game tiles from the PS5 database. |
+| **`public-template-sync`** | Check drift, sanitize personal data, and push updates to both public Atlas templates |
 | **`pubmed_database`** | Search PubMed for scientific literature, including published clinical trials. |
 | **`research`** | Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent. |
 | **`resolving-merge-conflicts`** | Use when you need to resolve an in-progress git merge/rebase conflict. |

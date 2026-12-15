@@ -72,6 +72,13 @@ What it does automatically:
 ```
 *If `.hybridsync` is not present in `<WORKSPACE_DIR>`, `save` runs in standard fast Git-only mode.*
 
+**Post-Checkpoint Public Template Smart Check (when `public-template-sync` is installed):**
+After `git_checkpoint.sh save` completes, run:
+```bash
+bash ~/.gemini/config/skills/public-template-sync/scripts/sync_public_templates.sh --check
+```
+If `ANY_SYNC_NEEDED=true`, ask the user at the end of your reply whether they also want to sanitize and push updates to **`atlas-skills-template`** and **`atlas-orchestrator-template`**. If `ANY_SYNC_NEEDED=false`, add a 1-line note (`Templates: up-to-date`). Never auto-push public template repositories without explicit user confirmation.
+
 ### 📊 Mode 4: Status Inspection (`status`)
 ```bash
 ~/.gemini/config/skills/git-checkpoint/scripts/git_checkpoint.sh status "<WORKSPACE_DIR>"
@@ -119,4 +126,5 @@ When completing a checkpoint, present the result cleanly:
 * 🕒 **เวลา**: `YYYY-MM-DD HH:MM:SS`
 * 📂 **GitHub Commits**: https://github.com/<user>/<repo>/commits/main
 * ☁️ **Google Drive**: https://drive.google.com/drive/folders/<folder_id> *(อัปโหลดใหม่ X / อัปเดต Y / ไม่เปลี่ยน Z ไฟล์)*
+* 🧩 **Public Templates**: *(ระบุผล `--check` — ถ้ามี drift ให้ถามผู้ใช้ว่าต้องการอัปเดต `atlas-skills-template` และ `atlas-orchestrator-template` ด้วยหรือไม่)*
 ```
