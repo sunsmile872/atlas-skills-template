@@ -381,6 +381,27 @@ If the user provides a sample of their own writing, match it before rewriting:
 
 Without a sample, use the defaults above. Matching the author beats scrubbing the tell.
 
+## Thai Patient-Facing & Aesthetic Clinic Copywriting
+
+When writing Thai non-academic copy (patient handouts in `patient-guide-maker`, informed consent `PIS/ICF`, Thai web UI, or Aesthetic Clinic materials), apply the English anti-slop principles above plus these Thai-specific guardrails (enforced deterministically via `deliverable_auditor.py --register patient_facing|clinic_copy` and the central SSOT `~/.gemini/config/skills/academic-humanizer/assets/antislop_lexicon.json`):
+
+### Thai Patient-Facing Copy (`patient-guide-maker`, `PIS/ICF`)
+- **Prathom-6 Readability & Plain-Thai First:** Explain every medical concept in everyday Thai (`ระดับแรงกดที่เริ่มเจ็บ`, `ลูกสะบ้า`, `กล้ามเนื้อบ่า`). Never drop unexplained English acronyms or clinical jargon (`double-blind`, `washout period`, `carryover effect`, `SWV`, `PPT`, `Patella`, `sham`) into patient prose without an immediate plain-Thai explanation alongside it.
+- **Warm, Clear Actionable Instructions (No Stiff Bureaucratic Thai):**
+  - *Before:* *"ผู้ป่วยควรปฏิบัติตามคำแนะนำอย่างเคร่งครัดเพื่อประสิทธิภาพสูงสุดในการฟื้นฟูสมรรถภาพ"*
+  - *After:* *"ทำท่านี้วันละ 2 รอบ เช้า-เย็น ถ้ารู้สึกเจ็บแปลบหรือชาให้หยุดพักทันทีครับ"*
+- **No Thai Translationese:** Avoid *"ถูกออกแบบมาเพื่อ..."*, *"ไม่เพียงแต่...แต่ยัง...อีกด้วย"*, *"ในแง่ของ..."*, and *"ซึ่งสะท้อนให้เห็นถึง..."*.
+
+### Thai Aesthetic Clinic Copy (`clinic_copy` — Medical Council / Thai FDA-Safe)
+- **Zero Miracle Hype or Absolute Guarantees (🔴 Must Fix):**
+  - **Banned AI clinic hype:** `ย้อนวัยอย่างมหัศจรรย์`, `ผลลัพธ์เหนือระดับ`, `เปลี่ยนคุณเป็นคนใหม่`, `พลิกโฉมความงาม`, `ที่สุดแห่งนวัตกรรม`, `สวยสั่งได้`, `ปลอดภัย 100%`, `ไร้ผลข้างเคียง 100%`, `เห็นผลถาวร`, `การันตีผลลัพธ์`, `หายขาด 100%`.
+  - **Why:** Violates both anti-slop honesty (R-36) and Thai Medical Council / FDA medical advertising regulations.
+  - **Before:** *"ฟิลเลอร์นวัตกรรมเหนือระดับ ย้อนวัยอย่างมหัศจรรย์ เปลี่ยนคุณเป็นคนใหม่ ปลอดภัย 100% ไร้ผลข้างเคียง"*
+  - **After:** *"การฉีดสารเติมเต็มกลุ่ม Hyaluronic Acid (เช่น Juvederm Voluma/Volift) ในชั้นลึกเพื่อพยุงโครงสร้างใบหน้า ผลลัพธ์คงอยู่ประมาณ 12–18 เดือนขึ้นกับชนิดตัวยาและตำแหน่ง อาจมีอาการบวมหรือช้ำเล็กน้อย 3–7 วันหลังทำ"*
+- **Anatomy & Mechanism Over Adjectives:** Ground every clinic explanation in actual anatomical planes, cannula/needle safety, product class, realistic onset/duration ranges, and post-procedure precautions.
+
+---
+
 ## Draft, audit, final
 
 Run this loop before delivering copy:

@@ -117,6 +117,14 @@ flowchart TD
 </style>
 ```
 
+### Step 4.5: Patient Readability & Anti-Slop Gate (`patient_facing`)
+ก่อนแปลงเป็น PDF ให้รันตรวจสอบภาษาคนไข้ (ระดับ ป.6) บนไฟล์ข้อความ/ร่าง `.md` ของคู่มือเพื่อดักจับศัพท์แพทย์อังกฤษที่โผล่ลอยๆ โดยไม่มีคำอธิบายภาษาชาวบ้านประกบ และตัดสำนวนราชการแข็งทื่อ:
+```bash
+python3 ~/.gemini/config/skills/clinical-academic-editor/scripts/deliverable_auditor.py \
+  "path/to/guide_draft.md" --register patient_facing --skip-net
+```
+หากพบ `🔴 Must Fix` ให้แก้คำศัพท์เป็นภาษาชาวบ้าน (เช่น `ลูกสะบ้า`, `กล้ามเนื้อต้นขา`) หรือใส่คำอธิบายภาษาพูดประกบจน `Must Fix = 0` ก่อนออก PDF
+
 ### Step 5: PDF Compilation & Single-Page Verification
 แปลง HTML เป็น PDF ด้วยสคริปต์ตรวจสอบ:
 ```bash

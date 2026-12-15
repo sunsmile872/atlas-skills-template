@@ -281,7 +281,7 @@ When writing or editing Thai medical manuscripts, residency theses, IRB protocol
 - **`ได้พิสูจน์แล้วว่า...` / `พิสูจน์ไว้แล้ว` / `พิสูจน์ซ้ำตรงกันแล้วว่า...`** (Layer 2.1 over-claiming verb) -> **`รายงานว่า...`**, **`รายงานไว้แล้ว`**, **`พบว่า...`**, or **`แสดงให้เห็นว่า...`**
 - **`ปริศนาจากงานของ...` / `ตอบคำถามที่ค้างคา` / `สร้างหลักฐาน...เป็นครั้งแรก`** (Layer 2.2/2.4 hype) -> **`ประเด็นที่ยังไม่มีข้อสรุปชัดเจนจากการศึกษาของ...`** and **`เพื่ออธิบายกลไกการออกฤทธิ์ฉับพลันของ rPMS...`**
 - **`แบบอนุรักษนิยม`** (political calque for *conservative estimate*) -> **`การประเมินค่าแบบรัดกุม (conservative estimate)`** or **`แบบ conservative`**
-- **`เปรียบเทียบ 2 แขน` / `แขน Sham` / `แขนทดลอง` / `ระยะซักล้าง` / `ตัวแปรสับสน` / `ผลกระทบเพดาน`** -> **`เปรียบเทียบ 2 กลุ่ม (2-arm)`**, **`กลุ่มควบคุมหลอก (Sham)` / `กลุ่ม Sham`**, **`กลุ่มทดลอง` / `กลุ่มแทรกแซง`**, **`ระยะพัก (washout period)`**, **`ตัวแปรกวน (confounder)`**, **`ceiling/floor effect`** *(synced with `deliverable_auditor.py` `BANNED_THAI_CALQUES`)*
+- **`เปรียบเทียบ 2 แขน` / `แขน Sham` / `แขนทดลอง` / `ระยะซักล้าง` / `ตัวแปรสับสน` / `ผลกระทบเพดาน`** -> **`เปรียบเทียบ 2 กลุ่ม (2-arm)`**, **`กลุ่มควบคุมหลอก (Sham)` / `กลุ่ม Sham`**, **`กลุ่มทดลอง` / `กลุ่มแทรกแซง`**, **`ระยะพัก (washout period)`**, **`ตัวแปรกวน (confounder)`**, **`ceiling/floor effect`** *(synced with central SSOT `assets/antislop_lexicon.json` `thai_medical_calques`)*
 
 ### 7.3 Open-Ended Generative Detection Protocol (For Unseen Future Terms Across Any Specialty)
 Because static word lists cannot anticipate every new literal translation an LLM might invent in future topics (e.g., *EMG/NCS, Spasticity, Dysphagia, Gait/Biomechanics, SCI, WBV, Cardiopulmonary Rehab*), both the Author Agent (`03`/`05`) and the Independent Reviewer (`Gate 12`) MUST perform an **Open-Ended Semantic Thai Clinical Ear Scan** on every paragraph using **3 Generative Rules**:
@@ -291,8 +291,37 @@ Because static word lists cannot anticipate every new literal translation an LLM
    - If Thai clinicians normally speak the term in English (`double-blind`, `crossover`, `washout period`, `carryover effect`, `ceiling/floor effect`, `baseline`, `follow-up`, `cut-off`, `confounder`, `covariate`, `effect size`, `power`, `conservative`, `sensitivity analysis`, `intention-to-treat`, `per-protocol`, `sham`, `active MTrP`, `taut band`, `local twitch response`, `PPT`, `SWV`, `ROI`, `probe`, `standoff pad`, `coil`, `pulse train`, `sub-threshold`, `suprathreshold`, `spasticity`, `onset latency`, `amplitude`, `CMAP`, `SNAP`, `MUAP`, `recruitment`), **never leave an invented Thai dictionary translation standing alone**. Write `[คำไทยสั้นๆ ที่เข้าใจธรรมชาติ] ([English term])` on first mention, and use the **English loanword/acronym (`ทับศัพท์`)** from the 2nd mention onward.
 2. **Rule 2 — Polysemous English Root Calque Detector:**
    Automatically flag any Thai phrase where an English technical word with multiple meanings (*conservative, threshold, arm, blind, washout, ceiling, floor, naive, train, robust, power, active, burden, landscape*) was translated using its non-medical everyday/political/physical dictionary meaning (`อนุรักษนิยม`, `ธรณี`, `แขน`, `ตาบอด/ปกปิดสองทาง`, `ซักล้าง`, `เพดาน`, `ไร้เดียงสา`, `ขบวน`, `ความคงทน`).
-3. **Rule 3 — Two-Way Continuous Learning Loop (`Auto-Grow Dictionary`):**
-   Whenever `Gate 12` or the user spots a *new* unnatural Thai calque in any future session, `Gate 12` must immediately append that term to `BANNED_THAI_CALQUES` in `~/.gemini/config/skills/clinical-academic-editor/scripts/deliverable_auditor.py` and Section `7.2` of this skill so the deterministic check permanently blocks it in all future projects.
+3. **Rule 3 — Two-Way Continuous Learning Loop (`Auto-Grow SSOT CLI`):**
+   Whenever `Gate 12` or the user spots a *new* unnatural Thai calque, patient-jargon leak, or clinic hype phrase in any future session, `Gate 12` MUST append it atomically to the central SSOT lexicon (`~/.gemini/config/skills/academic-humanizer/assets/antislop_lexicon.json`) using:
+   ```bash
+   python3 ~/.gemini/config/skills/academic-humanizer/scripts/antislop_lexicon_cli.py add \
+     --group thai_medical_calques --id th_calque_<slug> --pattern "<term>" \
+     --match-type literal --severity must_fix --registers clinical_academic \
+     --hint "<natural clinical replacement>"
+   ```
+   Both `deliverable_auditor.py` and `pmr-slide-auditor/scripts/slide_auditor_cli.py` consume this single SSOT JSON automatically.
+
+---
+
+## Layer 8: Thai Translationese, Rhythm & Formatting Guard
+Even when every individual Thai medical term is accurate, LLMs often write Thai with English syntax (**Translationese**). Both Author Agents (`03`/`05`) and `Gate 12` enforce these structural rules (checked deterministically by `deliverable_auditor.py` Pillar 4):
+
+1. **Active Subject Over Translated Passive (`ถูก...โดย` / `ได้รับการ...โดย`):**
+   - *Before:* *"ผู้ป่วยได้รับการวัดค่า PPT โดยผู้ประเมินที่ถูกปกปิด"* / *"แบบสอบถามนี้ถูกออกแบบมาเพื่อประเมิน..."*
+   - *After:* *"ผู้ประเมิน (blinded assessor) วัดค่า PPT ในผู้ป่วย"* / *"งานวิจัยนี้ใช้แบบสอบถามเพื่อประเมิน..."*
+2. **Cut Superficial Thai `-ing` Tails (`ซึ่งสะท้อนให้เห็นถึง`, `อันนำไปสู่`, `เป็นการตอกย้ำว่า`):**
+   - Delete decorative trailing clauses that add no new data or mechanism. End on the concrete finding.
+3. **Avoid Negative Parallelism Formulas (`ไม่เพียงแต่ X เท่านั้น แต่ยัง Y อีกด้วย`):**
+   - *Before:* *"rPMS ไม่เพียงแต่ลดอาการปวด แต่ยังเพิ่มองศาการเคลื่อนไหวอีกด้วย"*
+   - *After:* *"rPMS ช่วยลดอาการปวดและเพิ่มองศาการเคลื่อนไหว"*
+4. **Strip Calqued Fillers & Anti-Nominalization:**
+   - Replace *"มีบทบาทสำคัญในการ..."*, *"ในแง่ของ..."*, *"เป็นที่น่าสังเกตว่า..."*, *"กล่าวโดยสรุป..."*, and stacked `การ...ความ...` chains with direct clinical verbs.
+5. **Break Clause-Stacked Thai Sentences & Connective Stacking:**
+   - Avoid stacking `≥ 4` subordinate connectors (`ซึ่ง`, `อัน`, `โดยที่`, `เพื่อที่จะ`, `ทำให้`, `ส่งผลให้`) inside a single unbroken sentence (`> 320` chars), and never open `≥ 3` consecutive paragraphs with formulaic Thai connectives (`นอกจากนี้` / `ยิ่งไปกว่านั้น` / `อย่างไรก็ตาม` / `กล่าวโดยสรุป`).
+6. **Register-Aware Audit Tiers (`🔴 Must Fix` vs `🟡 Style Polish`):**
+   - Run `deliverable_auditor.py --register <auto|clinical_academic|patient_facing|clinic_copy>` before final delivery:
+     - **`🔴 Must Fix` (Gate-Blocking):** Thai medical calques, over-claiming verbs, unexplained clinical jargon in `patient_facing` (`PIS/ICF`, handouts), FDA/Medical Council hype in `clinic_copy`, and Cross-Lingual EN↔TH contradictions. Any `Must Fix ≥ 1` blocks delivery (`GATE: BLOCKED`, grade capped at `C`) until fixed.
+     - **`🟡 Style Polish` (Advisory):** AI filler words, Thai Translationese patterns, clause-stacked sentences, connective stacking, and prose em-dashes (`—`).
 
 ---
 

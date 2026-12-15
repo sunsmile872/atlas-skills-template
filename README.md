@@ -4,7 +4,7 @@ Personal vault storing all custom-built and curated skills for Antigravity, Clau
 This vault is automatically synchronized in real-time from macOS via a lightweight background daemon whenever skills are created, modified, or removed.
 
 **Total Skills**: 49  
-**Last Synchronized**: 2026-12-10 11:54:30  
+**Last Synchronized**: 2026-12-15 20:15:39  
 
 ---
 
@@ -26,7 +26,7 @@ This vault is automatically synchronized in real-time from macOS via a lightweig
 | **`credentials`** | Instructions for handling API keys and credentials safely, verifying their |
 | **`diagnosing-bugs`** | Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow. |
 | **`docx-math-formatter`** | Converts LaTeX formulas, raw equation text, and statistical sample-size calculations into native Microsoft Word Equations (OMML) within .docx files. Ensures full compatibility with desktop Word and Word on SharePoint/Web, preventing broken plain-text equations. |
-| **`git-checkpoint`** | Initializes new software projects into Git repositories, creates remote GitHub repositories automatically via API, enables GitHub Pages live previews, performs zero-bloat cloud auto-saves (checkpoints), and provides instant rollbacks. Use whenever the user asks to start/upload a project to GitHub, create a save point / checkpoint, auto-save code changes, view recent save states, or rollback to a previous version. |
+| **`git-checkpoint`** | Initializes projects into Private GitHub repositories, performs Hybrid Git + Google Drive Checkpoints (code/Markdown in GitHub + versioned Time Capsule binaries in Google Drive), supports new-user Private Template onboarding, and provides safe non-destructive Time Travel rollbacks. Use whenever the user asks to upload a project to GitHub, set up private backup, create a checkpoint, auto-save changes, restore large files from Drive, or roll back to a previous version. |
 | **`grill-me`** | A relentless interview to sharpen a plan or design. |
 | **`grilling`** | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |
 | **`hospital-schedule-sync`** | Classifies hospital schedule Excel files (OPD, Night shifts, Activities, 10min talks), merges them into a unified Markdown calendar, and uploads the events to Google Calendar. |

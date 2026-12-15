@@ -13,11 +13,14 @@ from __future__ import annotations
 import argparse
 import glob
 import importlib.util
+import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+SSOT_LEXICON_PATH = Path.home() / ".gemini/config/skills/academic-humanizer/assets/antislop_lexicon.json"
 
 try:
     import fitz  # PyMuPDF
@@ -37,7 +40,7 @@ UNIVERSAL_BANNED = [
     (r"\bcrucial\b|\bparamount\b|\bdelve\b|\btestament\b|\bgame[- ]changer\b", "Banned AI hype lexicon"),
     (r"\blandscape\b|\bnotably\b|\bin conclusion\b", "Banned AI boilerplate"),
     (r"—", "Banned em-dash (use colon, comma, parentheses, or hyphen)"),
-    (r"ทั้ง\s*\d+\s*แขน|แขน\s*Sham|แขนทดลอง", "Banned Thai AI calque 'แขน' (use 'กลุ่ม')"),
+    (r"ทั้ง\s*\d+\s*แขน(?:การรักษา|คู่ขนาน|ทดลอง|วิจัย)|แขน\s*Sham|แขนทดลอง", "Banned Thai AI calque 'แขน' (use 'กลุ่ม')"),
     (r"เชิงวัตถุวิสัย|เชิงอัตวิสัย", "Banned Thai AI calque (use 'เชิงปริมาณ / objective' or 'subjective')"),
     (r"ผู้ประเมินปกปิด|ปกปิดสองทาง|ธรณีความเจ็บปวด", "Banned Thai AI calque (use 'blinded assessor / double-blind / PPT')"),
     (r"อนุรักษนิยม", "Banned Thai AI calque 'อนุรักษนิยม' (use 'conservative')"),
@@ -83,7 +86,41 @@ AMBIGUOUS_ABBREVS = [
 ]
 
 
+def _load_ssot_lexicon():
+    if SSOT_LEXICON_PATH.is_file():
+        try:
+            with open(SSOT_LEXICON_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, json.JSONDecodeError):
+            pass
+    return None
+
+
+def _get_ambiguous_abbrevs():
+    lex = _load_ssot_lexicon()
+    if lex and "slide_profiles" in lex and "ambiguous_abbrevs" in lex["slide_profiles"]:
+        return [(it["pattern"], it["hint"]) for it in lex["slide_profiles"]["ambiguous_abbrevs"]]
+    return list(AMBIGUOUS_ABBREVS)
+
+
 def _get_banned_patterns(profile: str):
+    lex = _load_ssot_lexicon()
+    if lex and "rules" in lex and "slide_profiles" in lex:
+        sp = lex["slide_profiles"]
+        pats = [(it["pattern"], it["hint"]) for it in sp.get("universal_slides", [])]
+        # Pull shared English AI lexicon & Thai medical calques from SSOT
+        for group in ("universal_en_banned", "thai_medical_calques"):
+            for it in lex["rules"].get(group, []):
+                if "clinical_academic" not in it.get("registers", []):
+                    continue
+                pat = it["pattern"] if it.get("match_type") == "regex" else re.escape(it["pattern"])
+                pats.append((pat, f"[{group}] {it.get('hint', '')}"))
+        if profile in ("pmr_board", "amputation"):
+            pats.extend((it["pattern"], it["hint"]) for it in sp.get("pmr_board", []))
+        if profile == "amputation":
+            pats.extend((it["pattern"], it["hint"]) for it in sp.get("amputation", []))
+        return pats
+
     pats = list(UNIVERSAL_BANNED)
     if profile in ("pmr_board", "amputation"):
         pats.extend(PMR_BANNED)
@@ -138,8 +175,9 @@ def _clean_js_line_for_lint(line: str) -> str:
 def cmd_check_banned(args):
     project_dir = os.path.abspath(args.project_dir)
     profile = getattr(args, "profile", "pmr_board")
-    patterns = _get_banned_patterns(profile) + AMBIGUOUS_ABBREVS
-    abbrev_pats = {p[0] for p in AMBIGUOUS_ABBREVS}
+    ambig = _get_ambiguous_abbrevs()
+    patterns = _get_banned_patterns(profile) + ambig
+    abbrev_pats = {p[0] for p in ambig}
 
     targets = sorted(
         glob.glob(os.path.join(project_dir, "build*.py"))
@@ -623,10 +661,10 @@ def cmd_verify_jc_deck(args):
             issues.append(f"Slide {s_idx}: Em-dash found in speaker notes")
 
         full_slide_and_notes = "\n".join(slide_text_blob) + "\n" + nt
-        for pat, reason in UNIVERSAL_BANNED:
+        for pat, reason in _get_banned_patterns("universal"):
             if re.search(pat, full_slide_and_notes, flags=re.IGNORECASE):
                 issues.append(f"Slide {s_idx}: Banned AI/Slop pattern [{reason}]")
-        for pat, reason in AMBIGUOUS_ABBREVS:
+        for pat, reason in _get_ambiguous_abbrevs():
             if re.search(pat, full_slide_and_notes):
                 issues.append(f"Slide {s_idx}: {reason}")
 

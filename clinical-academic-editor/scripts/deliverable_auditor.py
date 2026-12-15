@@ -1,62 +1,50 @@
 #!/usr/bin/env python3
 """
-deliverable_auditor.py
-Read-only 4-Pillar Deliverable Auditor for clinical/PM&R Markdown drafts:
+deliverable_auditor.py (v2.0)
+Read-only 4-Pillar Deliverable Auditor for clinical/PM&R, patient-facing, and clinic Markdown drafts:
   Pillar 1: Citation forward/reverse integrity (+ optional live API pass)
   Pillar 2: Statistical & SOT triangulation (p-value bounds, subgroup arithmetic, percentage check, EPV >= 10)
   Pillar 3: LaTeX math delimiter balance & SI unit spacing
-  Pillar 4: Anti-Slop lexicon & long sentence check
+  Pillar 4: Register-aware Anti-Slop v2 (SSOT lexicon, Thai calques, Thai Translationese,
+            dual-language sentence complexity, Patient Readability Guard, Cross-Lingual Echo,
+            2-Tier Severity: 🔴 Must Fix [Gate-Blocking] vs 🟡 Style Polish)
 Emits deliverable_audit_report.md with SHA-256 invariance proof.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
+import json
 import os
 import re
 import subprocess
 import sys
-from typing import List, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-BANNED_WORDS = [
-    "crucial", "paramount", "testament", "game-changer", "revolutionary",
-    "landscape", "beacon", "delve", "cutting-edge", "furthermore",
-    "paves the way", "sheds light on", "it is important to note",
-    "several studies have shown", "fundamentally", "at its core",
-]
+DEFAULT_LEXICON_PATH = (
+    Path.home() / ".gemini/config/skills/academic-humanizer/assets/antislop_lexicon.json"
+)
 
-# Literal AI-translated Thai medical/research calques that Thai doctors never write
-BANNED_THAI_CALQUES = {
-    "ธรณีความเจ็บปวด": "ใช้ 'ระดับความไวต่อแรงกดเจ็บ (pressure pain threshold: PPT)' หรือ 'ค่า PPT'",
-    "ปกปิดสองทาง": "ในชื่อเรื่องใช้ 'แบบปกปิดทั้งสองฝ่าย (Double-Blind)' ในเนื้อหาใช้ทับศัพท์ 'double-blind'",
-    "สุ่มขนาน": "ใช้ 'แบบสุ่มเปรียบเทียบสองกลุ่มคู่ขนาน (parallel-group randomized)' หรือ 'parallel-group RCT'",
-    "ผู้ประเมินปกปิด": "ใช้ 'ผู้ประเมินผลที่ไม่ทราบกลุ่มการรักษา (blinded assessor)' หรือ 'ผู้ประเมินผล (blinded assessor)'",
-    "ผู้ประเมินที่ถูกปกปิด": "ใช้ 'ผู้ประเมินผลที่ไม่ทราบกลุ่มการรักษา (blinded assessor)' หรือ 'ผู้ประเมินผล (blinded assessor)'",
-    "ดัชนีการปกปิด": "ใช้ทับศัพท์ 'ค่า Bang\\'s blinding index'",
-    "ผลค้างข้ามรอบ": "ใช้ 'ผลตกค้างจากการรักษารอบก่อน (carryover effect)' หรือทับศัพท์ 'carryover effect'",
-    "จุดกดเจ็บที่ทำงานอยู่": "ใช้ 'จุดกดเจ็บชนิดแสดงอาการ (active MTrP)' หรือ 'จุดกดเจ็บ active MTrP'",
-    "ความบกพร่องของคอ": "ใช้ 'คะแนนความสามารถในการใช้งานคอ (Neck Disability Index: NDI)' หรือ 'คะแนน NDI'",
-    "ท่ายืดเกร็ง": "ใช้ 'ท่ายืดกล้ามเนื้อบ่าเบาๆ (gentle stretch)'",
-    "เชิงอัตวิสัย": "ใช้ 'ค่าที่ขึ้นกับการรับรู้ความรู้สึกของผู้ป่วย (subjective outcome)'",
-    "พุทธิปัญญา": "ใช้ 'ภาวะสับสน ความจำเสื่อม หรือบกพร่องทางการรับรู้และการสื่อสาร'",
-    "ความคงทนของผลลัพธ์": "ใช้ 'ความสอดคล้องของผลลัพธ์ (sensitivity analysis)'",
-    "ได้พิสูจน์แล้วว่า": "กริยา Over-claim: ใช้ 'รายงานว่า', 'พบว่า', หรือ 'แสดงให้เห็นว่า'",
-    "พิสูจน์แล้วว่า": "กริยา Over-claim: ใช้ 'รายงานว่า', 'พบว่า', หรือ 'แสดงให้เห็นว่า'",
-    "พิสูจน์ซ้ำ": "กริยา Over-claim: ใช้ 'รายงานผลสอดคล้องกันว่า' หรือ 'ยืนยันตรงกันว่า'",
-    "ปริศนาจากงาน": "สำนวน AI hype: ใช้ 'ประเด็นที่ยังไม่มีข้อสรุปชัดเจนจากการศึกษาของ...'",
-    "ตอบคำถามที่ค้างคา": "สำนวน AI hype: ใช้ 'เพื่ออธิบายกลไกที่ยังไม่มีข้อสรุปชัดเจน...'",
-    "อนุรักษนิยม": "คำแปลผิดบริบทจาก conservative estimate (การเมือง): ใช้ 'แบบรัดกุม (conservative)' หรือทับศัพท์ 'conservative'",
-    "ระยะซักล้าง": "คำแปลตรงตัวจาก washout period: ใช้ 'ระยะพักล้างฤทธิ์ (washout period)' หรือทับศัพท์ 'washout period'",
-    "ระยะชะล้าง": "คำแปลตรงตัวจาก washout period: ใช้ 'ระยะพักล้างฤทธิ์ (washout period)' หรือทับศัพท์ 'washout period'",
-    "ผลกระทบเพดาน": "คำแปลตรงตัวจาก ceiling effect: ใช้ทับศัพท์ 'ceiling effect'",
-    "ผลกระทบพื้น": "คำแปลตรงตัวจาก floor effect: ใช้ทับศัพท์ 'floor effect'",
-    "ตัวแปรสับสน": "คำแปลตรงตัวจาก confounding variable: ใช้ 'ตัวแปรกวน (confounder)'",
-    "ไร้เดียงสา": "คำแปลผิดบริบทจาก treatment-naive: ใช้ 'ผู้ป่วยที่ยังไม่เคยได้รับการรักษามาก่อน (treatment-naive)'",
-    "ความตั้งใจที่จะรักษา": "คำแปลตรงตัวจาก intention-to-treat: ใช้ทับศัพท์ 'การวิเคราะห์แบบ intention-to-treat (ITT)'",
-    "การกระตุ้นจอมปลอม": "คำแปลตรงตัวจาก sham stimulation: ใช้ 'การกระตุ้นหลอก (sham stimulation)' หรือ 'กลุ่ม sham'",
-    "เปรียบเทียบ 2 แขน": "คำแปลตรงตัวจาก 2-arm comparison: ใช้ 'เปรียบเทียบ 2 กลุ่มการรักษา (2-arm)'",
-    "2 แขนคู่ขนาน": "คำแปลตรงตัวจาก 2 parallel arms: ใช้ '2 กลุ่มคู่ขนาน (2-arm parallel)'",
-    "แขน Sham": "คำแปลตรงตัวจาก Sham arm: ใช้ 'กลุ่มควบคุมหลอก (Sham)' หรือ 'กลุ่ม Sham'",
-    "แขนทดลอง": "คำแปลตรงตัวจาก intervention/experimental arm: ใช้ 'กลุ่มทดลอง' หรือ 'กลุ่มแทรกแซง'",
+# Minimal built-in fallback if central SSOT lexicon is unavailable (standalone portability)
+FALLBACK_LEXICON: Dict[str, Any] = {
+    "schema_version": "2.0-fallback",
+    "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+    "rules": {
+        "universal_en_banned": [
+            {"id": "en_crucial", "pattern": r"\bcrucial\b", "match_type": "regex", "severity": "style_polish", "registers": ["clinical_academic", "clinic_copy", "general_thai"], "hint": "Avoid AI hype word 'crucial'"},
+            {"id": "en_paramount", "pattern": r"\bparamount\b", "match_type": "regex", "severity": "style_polish", "registers": ["clinical_academic", "clinic_copy", "general_thai"], "hint": "Avoid AI hype word 'paramount'"},
+            {"id": "en_delve", "pattern": r"\bdelves?\b|\bdelving\b", "match_type": "regex", "severity": "style_polish", "registers": ["clinical_academic", "clinic_copy", "general_thai"], "hint": "Avoid AI tell 'delve'"},
+            {"id": "en_landscape", "pattern": r"\blandscape\b", "match_type": "regex", "severity": "style_polish", "registers": ["clinical_academic", "clinic_copy", "general_thai"], "hint": "Avoid abstract 'landscape'"},
+        ],
+        "thai_medical_calques": [
+            {"id": "th_calque_ppt", "pattern": "ธรณีความเจ็บปวด", "match_type": "literal", "severity": "must_fix", "registers": ["clinical_academic"], "hint": "ใช้ 'ระดับความไวต่อแรงกดเจ็บ (PPT)' หรือ 'ค่า PPT'"},
+            {"id": "th_calque_conservative", "pattern": "อนุรักษนิยม", "match_type": "literal", "severity": "must_fix", "registers": ["clinical_academic"], "hint": "ใช้ 'แบบรัดกุม (conservative)' หรือทับศัพท์ 'conservative'"},
+            {"id": "th_calque_double_blind", "pattern": "ปกปิดสองทาง", "match_type": "literal", "severity": "must_fix", "registers": ["clinical_academic"], "hint": "ใช้ 'double-blind' หรือ 'แบบปกปิดทั้งสองฝ่าย (Double-Blind)'"},
+        ],
+    },
+    "cross_lingual_pairs": [],
 }
 
 SI_UNSPACED_RE = re.compile(r"\b(\d+(?:\.\d+)?)(mmHg|mg|mcg|mL|cm|mm|kg|ms|Hz)\b")
@@ -66,9 +54,37 @@ SUBGROUP_SUM_RE = re.compile(
 )
 PCT_CHECK_RE = re.compile(r"\b(\d+)\s*/\s*(\d+)\s*\(\s*(\d+(?:\.\d+)?)\s*%\s*\)")
 EPV_RE = re.compile(r"\bEPV\s*[=:<≤≥]\s*(\d+(?:\.\d+)?)\b", re.I)
-REF_HEADER_RE = re.compile(r"^#{1,3}\s+(?:References|Bibliography|เอกสารอ้างอิง)\b", re.I | re.M)
+REF_HEADER_RE = re.compile(
+    r"^(#{1,3})\s+(?:(?:หัวข้อที่\s*)?\d+[\.:]?\s*)?(?:References|Bibliography|เอกสารอ้างอิง)(?=$|\s|\(|:|และ)",
+    re.I | re.M,
+)
 REF_LINE_RE = re.compile(r"^\s*(?:\[(\d+)\]|(\d+)\.)\s+")
 INLINE_BRACKET_RE = re.compile(r"\[(\d+(?:\s*[-,]\s*\d+)*)\]")
+MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+THAI_CHAR_RE = re.compile(r"[\u0E00-\u0E7F]")
+ASCII_ALPHA_RE = re.compile(r"[A-Za-z]")
+THAI_CONNECTOR_OPENER_RE = re.compile(
+    r"^\s*(?:นอกจากนี้|ยิ่งไปกว่านั้น|อย่างไรก็ตาม|ในทางกลับกัน|กล่าวโดยสรุป|ทั้งนี้|อนึ่ง)(?:\s|,|[^\u0E00-\u0E7F]|$)"
+)
+THAI_CLAUSE_STACK_RE = re.compile(
+    r"(?:ซึ่ง|อัน(?:เป็น|นำไปสู่)|โดยที่|เพื่อที่จะ|ทำให้|ส่งผลให้|ทั้งนี้|กล่าวคือ|รวมถึง)"
+)
+THAI_SENTENCE_SPLIT_RE = re.compile(
+    r"(?:\[\d+(?:\s*[-,]\s*\d+)*\]\s*|(?<=[.!?])\s+|;\s+|\s+(?=(?:อย่างไรก็ตาม|นอกจากนี้|ดังนั้น|ขณะเดียวกัน|ส่วน|ทั้งนี้|แม้ว่า|แต่จนถึงปัจจุบัน)))"
+)
+UNBROKEN_THAI_WALL_RE = re.compile(r"[\u0E00-\u0E7F]{180,}")
+PIS_TITLE_LINE_LABEL_RE = re.compile(r"(?:ชื่อโครงการวิจัย|ชื่อเรื่อง|Project\s+Title)", re.I)
+PIS_ICF_TITLE_EMBED_RE = re.compile(r"(?:เข้าร่วมการวิจัยเรื่อง|โครงการวิจัยเรื่อง)\s*\*\*[^*\n]+\*\*")
+INLINE_HEADER_BULLET_RE = re.compile(r"^\s*[-*]\s+\*\*[^*\n]{2,40}:\*\*\s+")
+
+PATIENT_REGISTER_HINTS = re.compile(
+    r"(?:pis|icf|consent|patient[_ -]?guide|handout|แผ่นพับ|ใบชี้แจง|คำแนะนำผู้ป่วย|หนังสือแสดงความยินยอม|เอกสารชี้แจงอาสาสมัคร)",
+    re.I,
+)
+CLINIC_REGISTER_HINTS = re.compile(
+    r"(?:clinic|aesthetic|filler|botox|juvederm|restylane|คลินิก|ความงาม|ฟิลเลอร์|โบท็อก)",
+    re.I,
+)
 
 
 def sha256_file(path: str) -> str:
@@ -80,18 +96,147 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
+def load_lexicon(lexicon_path: Optional[str] = None) -> Tuple[Dict[str, Any], str]:
+    """Load SSOT Anti-Slop lexicon JSON with graceful fallback."""
+    target = Path(lexicon_path) if lexicon_path else DEFAULT_LEXICON_PATH
+    if target.is_file():
+        try:
+            with open(target, "r", encoding="utf-8") as f:
+                return json.load(f), str(target)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Warning: failed to load lexicon {target} ({exc}); using fallback.", file=sys.stderr)
+    return FALLBACK_LEXICON, "built-in-fallback"
+
+
+def detect_register(doc_path: str, text: str, requested: str) -> str:
+    """Resolve target audience register ('auto' inspects filename + first heading/lines)."""
+    if requested != "auto":
+        return requested
+    fname = os.path.basename(doc_path)
+    first_chunk = "\n".join(text.splitlines()[:15])
+    probe = f"{fname}\n{first_chunk}"
+    if PATIENT_REGISTER_HINTS.search(probe):
+        return "patient_facing"
+    if CLINIC_REGISTER_HINTS.search(probe):
+        return "clinic_copy"
+    return "clinical_academic"
+
+
 def strip_code_blocks(text: str) -> str:
-    """Remove fenced code blocks and inline code spans before prose/math checks."""
+    """Remove fenced code blocks and inline code spans (for math/stats checks)."""
     text = re.sub(r"```.*?```", "", text, flags=re.S)
     return re.sub(r"`[^`\n]+`", "", text)
 
 
-def check_pillar1_citations(text: str, doc_path: str, run_live: bool, library: str = None) -> Tuple[List[str], int]:
+def extract_body_lines_for_antislop(text: str) -> List[Tuple[int, str]]:
+    """
+    Return 1-indexed (lineno, line) pairs for prose auditing, strictly excluding:
+      - YAML frontmatter (lines 1..closing ---)
+      - Fenced code blocks (``` ... ```)
+      - Reference/Bibliography section block ONLY (from REF_HEADER_RE until next heading of <= level)
+    Inline backticks (`term`) are unwrapped so terms inside backticks remain auditable.
+    """
+    lines = text.splitlines()
+    result: List[Tuple[int, str]] = []
+    in_fence = False
+    in_frontmatter = False
+    ref_skip_level: Optional[int] = None
+
+    for idx, raw_line in enumerate(lines, start=1):
+        stripped = raw_line.strip()
+
+        if idx == 1 and stripped == "---":
+            in_frontmatter = True
+            continue
+        if in_frontmatter:
+            if stripped == "---":
+                in_frontmatter = False
+            continue
+
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+
+        hm = MD_HEADING_RE.match(raw_line)
+        if hm:
+            level = len(hm.group(1))
+            if ref_skip_level is not None and level <= ref_skip_level:
+                ref_skip_level = None
+            if REF_HEADER_RE.match(raw_line):
+                ref_skip_level = level
+                continue
+
+        if ref_skip_level is not None:
+            continue
+
+        # Strip markdown link URLs `[label](https://...)` -> `label` so URLs don't trigger prose rules
+        cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", raw_line)
+        # Unwrap inline code spans (`term` -> term) so backticked jargon/calques are still visible
+        cleaned = re.sub(r"`([^`\n]+)`", r"\1", cleaned)
+        result.append((idx, cleaned))
+
+    return result
+
+
+def make_snippet(line: str, start: int, end: int, radius: int = 32) -> str:
+    s = max(0, start - radius)
+    e = min(len(line), end + radius)
+    frag = line[s:e].strip().replace("|", "\\|")
+    prefix = "…" if s > 0 else ""
+    suffix = "…" if e < len(line) else ""
+    return f"{prefix}{frag}{suffix}"
+
+
+def has_thai_explanation_nearby(line: str, start: int, end: int) -> bool:
+    """
+    For patient_facing mode: return True if an English/clinical term is accompanied by
+    a plain-Thai explanation on the same line, e.g.:
+      - 'ระดับความไวต่อแรงกดเจ็บ (PPT)' or 'กลุ่มควบคุมหลอก (sham)'
+      - 'PPT (ระดับความไวต่อแรงกดเจ็บ)' or 'double-blind (ทั้งท่านและผู้วัดไม่ทราบกลุ่ม)'
+      - 'หรือเรียกว่า ...'
+    """
+    before = line[max(0, start - 70):start]
+    after = line[end:min(len(line), end + 70)]
+
+    # Pattern 1: Thai phrase followed by parentheses containing the term
+    if "(" in before and ")" not in before.split("(")[-1]:
+        pre_paren = before.rsplit("(", 1)[0]
+        if len(THAI_CHAR_RE.findall(pre_paren[-50:])) >= 4:
+            return True
+
+    # Pattern 2: Term immediately followed by parentheses containing Thai explanation
+    m_after = re.match(r"\s*\(([^)]{4,100})\)", after)
+    if m_after and len(THAI_CHAR_RE.findall(m_after.group(1))) >= 4:
+        return True
+
+    # Pattern 3: Explicative Thai cue immediately adjacent ('หมายถึง', 'คือ', 'หรือ')
+    if re.search(r"(?:หมายถึง|คือ|หรือ(?:ที่)?เรียกว่า)\s*", before[-25:] + after[:25]):
+        if len(THAI_CHAR_RE.findall(before + after)) >= 6:
+            return True
+
+    return False
+
+
+def check_pillar1_citations(
+    text: str, doc_path: str, run_live: bool, library: Optional[str] = None
+) -> Tuple[List[str], int]:
     """Check forward/reverse inline-to-bibliography alignment."""
     findings: List[str] = []
     m = REF_HEADER_RE.search(text)
-    body = text[: m.start()] if m else text
-    ref_block = text[m.start() :] if m else ""
+    if m:
+        ref_level = len(m.group(1))
+        body_before = text[: m.start()]
+        tail = text[m.end() :]
+        next_sec = re.search(rf"^#{{1,{ref_level}}}\s+", tail, re.M)
+        ref_block = tail[: next_sec.start()] if next_sec else tail
+        body_after = tail[next_sec.start() :] if next_sec else ""
+        body = body_before + "\n" + body_after
+    else:
+        body = text
+        ref_block = ""
+
     bib_nums = set()
     for line in ref_block.splitlines():
         rm = REF_LINE_RE.match(line)
@@ -131,7 +276,7 @@ def check_pillar1_citations(text: str, doc_path: str, run_live: bool, library: s
     return findings, deduction
 
 
-def check_pillar2_stats(text: str, sot_path: str = None) -> Tuple[List[str], int]:
+def check_pillar2_stats(text: str, sot_path: Optional[str] = None) -> Tuple[List[str], int]:
     """Validate p-values, subgroup sums, percentage arithmetic, and EPV >= 10."""
     findings: List[str] = []
     deduction = 0
@@ -207,49 +352,290 @@ def check_pillar3_latex_si(prose: str) -> Tuple[List[str], int]:
     return findings, deduction
 
 
-def check_pillar4_antislop(prose: str) -> Tuple[List[str], int]:
-    """Flag banned AI lexicon and overly long (>45 word) sentences."""
-    findings: List[str] = []
-    deduction = 0
-    lower = prose.lower()
-
-    hits = [w for w in BANNED_WORDS if re.search(r"\b" + re.escape(w) + r"\b", lower)]
-    if hits:
-        findings.append(f"Banned AI lexicon detected: `{hits}`")
-        deduction += min(20, 4 * len(hits))
-
-    thai_calque_hits = [
-        f"{term} ({hint})" for term, hint in BANNED_THAI_CALQUES.items() if term in prose
-    ]
-    if thai_calque_hits:
-        findings.append(f"Banned AI-translated Thai medical calques detected: `{thai_calque_hits}`")
-        deduction += min(25, 5 * len(thai_calque_hits))
-
-    sentences = re.split(r"(?<=[.!?])\s+", prose)
-    long_sents = [s for s in sentences if len(s.split()) > 45 and not s.lstrip().startswith("|")]
-    if long_sents:
-        findings.append(f"Clause-stacked sentences (>45 words): {len(long_sents)} found")
-        deduction += min(10, 2 * len(long_sents))
-
-    return findings, deduction
+def _compile_rule_pattern(rule: Dict[str, Any]) -> re.Pattern:
+    pat_str = rule["pattern"]
+    mtype = rule.get("match_type", "literal")
+    case_sensitive = bool(rule.get("case_sensitive", False))
+    if mtype == "regex":
+        flags = 0 if case_sensitive else re.I
+        return re.compile(pat_str, flags)
+    flags = 0 if (case_sensitive or not ASCII_ALPHA_RE.search(pat_str)) else re.I
+    return re.compile(re.escape(pat_str), flags)
 
 
-def grade_from_score(score: int) -> str:
+def check_pillar4_antislop(
+    text: str,
+    register: str,
+    lexicon: Dict[str, Any],
+    sot_path: Optional[str] = None,
+) -> Tuple[List[str], List[str], int]:
+    """
+    Register-aware Anti-Slop v2 audit returning:
+      (must_fix_findings, style_polish_findings, total_deduction)
+    """
+    must_fix: List[str] = []
+    style_polish: List[str] = []
+    seen_rule_line = set()
+
+    body_lines = extract_body_lines_for_antislop(text)
+    full_body = "\n".join(line for _, line in body_lines)
+
+    # Track patient-facing terms that WERE explained in plain Thai anywhere in the doc
+    explained_terms_in_doc: set[str] = set()
+    if register == "patient_facing":
+        for group_items in lexicon.get("rules", {}).values():
+            for rule in group_items:
+                if register not in rule.get("registers", []):
+                    continue
+                if not rule.get("requires_thai_explanation_nearby"):
+                    continue
+                pat = _compile_rule_pattern(rule)
+                for _, line in body_lines:
+                    for m in pat.finditer(line):
+                        if has_thai_explanation_nearby(line, m.start(), m.end()):
+                            explained_terms_in_doc.add(m.group(0).lower())
+
+    # Track lines that carry the verbatim official project title (mandatory 1:1 parity in EC{{INSTITUTION}} PIS/ICF)
+    pis_title_lines: set[int] = set()
+    if register == "patient_facing":
+        for idx_i, (ln, ltxt) in enumerate(body_lines):
+            if PIS_TITLE_LINE_LABEL_RE.search(ltxt):
+                pis_title_lines.add(ln)
+                # Official EC{{INSTITUTION}} template often puts title value (plain or **bold**) on the very next line
+                if idx_i + 1 < len(body_lines) and not re.match(
+                    r"^(?:[-*]\s+|#)", body_lines[idx_i + 1][1].lstrip()
+                ):
+                    pis_title_lines.add(body_lines[idx_i + 1][0])
+
+    # Track (lineno, pattern_text) already flagged by thai_medical_calques to enrich (not duplicate) Cross-Lingual Echo
+    calque_hit_index: Dict[Tuple[int, str], int] = {}
+
+    # 1. Lexicon rules (register-scoped)
+    for group_name, items in lexicon.get("rules", {}).items():
+        for rule in items:
+            if register not in rule.get("registers", []):
+                continue
+            rid = rule.get("id", group_name)
+            sev = rule.get("severity", "style_polish")
+            hint = rule.get("hint", "")
+            req_thai_exp = bool(rule.get("requires_thai_explanation_nearby", False))
+
+            compiled = _compile_rule_pattern(rule)
+
+            for lineno, line in body_lines:
+                scan_line = line
+                if req_thai_exp:
+                    if lineno in pis_title_lines or (lineno <= 12 and line.lstrip().startswith("#")):
+                        continue
+                    # Mask verbatim embedded official project title in ICF legal consent clause
+                    scan_line = PIS_ICF_TITLE_EMBED_RE.sub("เข้าร่วมการวิจัยเรื่อง [OFFICIAL_TITLE]", line)
+                for m in compiled.finditer(scan_line):
+                    matched_txt = m.group(0)
+                    if req_thai_exp:
+                        if has_thai_explanation_nearby(scan_line, m.start(), m.end()):
+                            continue
+                        if matched_txt.lower() in explained_terms_in_doc:
+                            continue
+                    key = (rid, lineno)
+                    if key in seen_rule_line:
+                        continue
+                    seen_rule_line.add(key)
+                    snip = make_snippet(scan_line, m.start(), m.end())
+                    entry = f"**L{lineno}** [`{matched_txt}`] ({group_name}): {hint} — *\"{snip}\"*"
+                    if sev == "must_fix":
+                        calque_hit_index[(lineno, matched_txt)] = len(must_fix)
+                        must_fix.append(entry)
+                    else:
+                        style_polish.append(entry)
+
+    # 2. Em-dash check in prose (explicitly ignore empty-cell table placeholders like `| — |` and headings)
+    for lineno, line in body_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("|") and stripped.endswith("|"):
+            # Only flag em-dash inside a table if it sits between words inside a cell (not standalone `| — |`)
+            for cell in stripped.strip("|").split("|"):
+                if "—" in cell and cell.strip() != "—":
+                    c_idx = cell.find("—")
+                    snip = make_snippet(cell, c_idx, c_idx + 1)
+                    style_polish.append(
+                        f"**L{lineno}** [`—`] (formatting): Em-dash in prose cell -> use colon, comma, or parentheses — *\"{snip}\"*"
+                    )
+                    break
+        elif "—" in line:
+            idx = line.find("—")
+            snip = make_snippet(line, idx, idx + 1)
+            style_polish.append(
+                f"**L{lineno}** [`—`] (formatting): Em-dash in prose -> replace with comma, colon, parentheses, or split sentence — *\"{snip}\"*"
+            )
+
+    # 3. Thai Connective Stacking (3+ consecutive prose paragraphs starting with boilerplate Thai connectives)
+    consecutive_connectives: List[Tuple[int, str]] = []
+    for lineno, line in body_lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith(("#", "|", "-", "*", ">")):
+            if len(consecutive_connectives) >= 3:
+                lines_str = ", ".join(f"L{ln}" for ln, _ in consecutive_connectives)
+                style_polish.append(
+                    f"**{lines_str}** (thai_connective_stacking): {len(consecutive_connectives)} consecutive paragraphs open with formulaic Thai connectives (`นอกจากนี้/ยิ่งไปกว่านั้น/อย่างไรก็ตาม/กล่าวโดยสรุป`)."
+                )
+            consecutive_connectives = []
+            continue
+        m_conn = THAI_CONNECTOR_OPENER_RE.match(stripped)
+        if m_conn:
+            consecutive_connectives.append((lineno, m_conn.group(0).strip()))
+        else:
+            if len(consecutive_connectives) >= 3:
+                lines_str = ", ".join(f"L{ln}" for ln, _ in consecutive_connectives)
+                style_polish.append(
+                    f"**{lines_str}** (thai_connective_stacking): {len(consecutive_connectives)} consecutive paragraphs open with formulaic Thai connectives."
+                )
+            consecutive_connectives = []
+    if len(consecutive_connectives) >= 3:
+        lines_str = ", ".join(f"L{ln}" for ln, _ in consecutive_connectives)
+        style_polish.append(
+            f"**{lines_str}** (thai_connective_stacking): {len(consecutive_connectives)} consecutive paragraphs open with formulaic Thai connectives."
+        )
+
+    # 4. Inline-header list spam (`- **Header:** ...` >= 5 consecutive bullets in patient_facing / clinic_copy)
+    if register in ("patient_facing", "clinic_copy", "general_thai"):
+        run_lines: List[int] = []
+        for lineno, line in body_lines:
+            if INLINE_HEADER_BULLET_RE.match(line):
+                run_lines.append(lineno)
+            else:
+                if len(run_lines) >= 5:
+                    style_polish.append(
+                        f"**L{run_lines[0]}–L{run_lines[-1]}** (inline_header_list_spam): {len(run_lines)} consecutive `- **Header:**` bullets -> convert to natural prose or concise plain bullets."
+                    )
+                run_lines = []
+        if len(run_lines) >= 5:
+            style_polish.append(
+                f"**L{run_lines[0]}–L{run_lines[-1]}** (inline_header_list_spam): {len(run_lines)} consecutive `- **Header:**` bullets -> convert to natural prose or concise plain bullets."
+            )
+
+    # 5. Dual-Language Sentence Complexity Check (English word count + Thai char/clause-stacking)
+    en_long_hits: List[str] = []
+    th_long_hits: List[str] = []
+    for lineno, line in body_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("#", "|", ">", "---")):
+            continue
+        thai_cnt = len(THAI_CHAR_RE.findall(stripped))
+        ascii_cnt = len(ASCII_ALPHA_RE.findall(stripped))
+        total_alpha = thai_cnt + ascii_cnt
+        if total_alpha < 40:
+            continue
+
+        thai_ratio = thai_cnt / total_alpha
+        if thai_ratio >= 0.25:
+            # Thai / mixed clinical prose:
+            # Split multi-sentence Thai paragraphs at citations & Thai sentence transition markers
+            plain_line = re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", stripped)
+            plain_line = re.sub(r"\*\*([^*]+)\*\*", r"\1", plain_line)
+            if UNBROKEN_THAI_WALL_RE.search(plain_line):
+                th_long_hits.append(f"L{lineno} (unbroken Thai wall >=180 chars without spaces)")
+                continue
+            segments = [s.strip() for s in THAI_SENTENCE_SPLIT_RE.split(plain_line) if s.strip()]
+            for seg in segments:
+                seg_conns = THAI_CLAUSE_STACK_RE.findall(seg)
+                if len(seg) > 320 and len(seg_conns) >= 4:
+                    th_long_hits.append(
+                        f"L{lineno} ({len(seg)} chars, {len(seg_conns)} stacked connectors)"
+                    )
+                    break
+        else:
+            # English prose: split into sentences and check > 45 words
+            for sent in re.split(r"(?<=[.!?])\s+", stripped):
+                words = sent.split()
+                if len(words) > 45:
+                    en_long_hits.append(f"L{lineno} ({len(words)} words)")
+
+    if en_long_hits:
+        style_polish.append(
+            f"English clause-stacked sentences (>45 words): {len(en_long_hits)} found ({', '.join(en_long_hits[:6])})"
+        )
+    if th_long_hits:
+        style_polish.append(
+            f"Thai clause-stacked / unbroken long sentences: {len(th_long_hits)} found ({', '.join(th_long_hits[:6])})"
+        )
+
+    # 6. Cross-Lingual Echo Check (Bilingual documents or paired with SOT.md)
+    sot_text = ""
+    if sot_path and os.path.exists(sot_path):
+        with open(sot_path, "r", encoding="utf-8") as sf:
+            sot_text = sf.read()
+
+    en_source_text = full_body + "\n" + sot_text
+    has_thai_body = len(THAI_CHAR_RE.findall(full_body)) >= 40
+
+    if register == "clinical_academic" and has_thai_body:
+        for pair in lexicon.get("cross_lingual_pairs", []):
+            en_re = re.compile(pair["en_pattern"], re.I)
+            en_match = en_re.search(en_source_text)
+            if not en_match:
+                continue
+            for calque in pair.get("banned_th_calques", []):
+                for lineno, line in body_lines:
+                    if calque in line:
+                        existing_idx = calque_hit_index.get((lineno, calque))
+                        if existing_idx is not None:
+                            # Enrich existing calque hit with Cross-Lingual Echo context instead of double-counting
+                            must_fix[existing_idx] = (
+                                must_fix[existing_idx]
+                                + f" [Cross-Lingual Echo with `{en_match.group(0)}`]"
+                            )
+                        else:
+                            idx = line.find(calque)
+                            snip = make_snippet(line, idx, idx + len(calque))
+                            must_fix.append(
+                                f"**L{lineno}** [Cross-Lingual Echo: `{en_match.group(0)}` ↔ `{calque}`]: "
+                                f"ใช้ `{pair.get('preferred_th', en_match.group(0))}` แทน — *\"{snip}\"*"
+                            )
+                        break
+
+    # Deductions: Must Fix weighted heavily + Style Polish capped so minor polish cannot mask real errors
+    must_fix_deduction = min(40, 8 * len(must_fix))
+    style_deduction = min(15, 2 * len(style_polish))
+    return must_fix, style_polish, must_fix_deduction + style_deduction
+
+
+def grade_from_score(score: int, must_fix_count: int) -> Tuple[str, str]:
+    """Return (Grade, Gate Status). Any 🔴 Must Fix caps grade at C and marks GATE: BLOCKED."""
+    if must_fix_count > 0:
+        capped_score = min(score, 79)
+        grade = "C" if capped_score >= 70 else "F"
+        return grade, f"BLOCKED ({must_fix_count} Must-Fix item(s) require resolution before delivery)"
     if score >= 90:
-        return "A"
+        return "A", "PASS"
     if score >= 80:
-        return "B"
+        return "B", "PASS (Minor polish recommended)"
     if score >= 70:
-        return "C"
-    return "F"
+        return "C", "PASS WITH WARNINGS"
+    return "F", "BLOCKED (Composite score < 70)"
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="4-Pillar Deliverable Auditor")
+    parser = argparse.ArgumentParser(description="4-Pillar Deliverable Auditor (v2.0)")
     parser.add_argument("doc", help="Markdown draft path")
-    parser.add_argument("--sot", help="Optional SOT.md path for cohort triangulation")
+    parser.add_argument("--sot", help="Optional SOT.md path for cohort & cross-lingual triangulation")
     parser.add_argument("--library", help="Optional Literature_Library PDF directory")
+    parser.add_argument(
+        "--register",
+        default="auto",
+        choices=["auto", "clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        help="Audience register mode (default: auto)",
+    )
+    parser.add_argument("--lexicon", help="Optional path to antislop_lexicon.json")
     parser.add_argument("--skip-net", action="store_true", help="Skip live PubMed/CrossRef API calls")
+    parser.add_argument(
+        "--fail-on-blocked",
+        action="store_true",
+        help="Exit with code 2 when Gate status is BLOCKED",
+    )
     parser.add_argument("--out", help="Output report path")
     args = parser.parse_args()
 
@@ -258,21 +644,27 @@ def main() -> int:
     with open(doc_path, "r", encoding="utf-8") as f:
         text = f.read()
 
-    prose = strip_code_blocks(text)
+    lexicon, lexicon_src = load_lexicon(args.lexicon)
+    resolved_register = detect_register(doc_path, text, args.register)
+
+    prose_for_math = strip_code_blocks(text)
     p1, d1 = check_pillar1_citations(text, doc_path, not args.skip_net, args.library)
-    p2, d2 = check_pillar2_stats(prose, args.sot)
-    p3, d3 = check_pillar3_latex_si(prose)
-    p4, d4 = check_pillar4_antislop(prose)
+    p2, d2 = check_pillar2_stats(prose_for_math, args.sot)
+    p3, d3 = check_pillar3_latex_si(prose_for_math)
+    p4_must_fix, p4_style, d4 = check_pillar4_antislop(text, resolved_register, lexicon, args.sot)
 
     score = max(0, 100 - (d1 + d2 + d3 + d4))
-    grade = grade_from_score(score)
+    grade, gate_status = grade_from_score(score, len(p4_must_fix))
 
     lines = [
-        "# 4-Pillar Deliverable Audit Report",
+        "# 4-Pillar Deliverable Audit Report (v2.0)",
         "",
         f"- **Target**: `{doc_path}`",
+        f"- **Register Mode**: `{resolved_register}` (requested: `{args.register}`)",
+        f"- **Lexicon SSOT**: `{lexicon_src}`",
         f"- **SHA-256 (Invariance Proof)**: `{before_hash}`",
         f"- **Composite Score**: **{score}/100 (Grade {grade})**",
+        f"- **Gate Status**: **{gate_status}**",
         "",
         "## Pillar 1: Citation & Claim Grounding",
         *(f"- {x}" for x in (p1 or ["PASS — Zero orphan/uncited references."])),
@@ -283,8 +675,13 @@ def main() -> int:
         "## Pillar 3: LaTeX & SI Unit Invariance",
         *(f"- {x}" for x in (p3 or ["PASS — Balanced math delimiters and spaced SI units."])),
         "",
-        "## Pillar 4: Anti-Slop & Epistemic Rigor",
-        *(f"- {x}" for x in (p4 or ["PASS — Zero banned AI lexicon or clause-stacked (>45 word) sentences."])),
+        f"## Pillar 4: Anti-Slop & Register Rigor (`{resolved_register}`)",
+        "",
+        f"### 🔴 Critical / Must Fix ({len(p4_must_fix)})",
+        *(f"- {x}" for x in (p4_must_fix or ["PASS — Zero critical calques, over-claims, unexplained patient jargon, or cross-lingual mismatches."])),
+        "",
+        f"### 🟡 Style Polish ({len(p4_style)})",
+        *(f"- {x}" for x in (p4_style or ["PASS — Zero AI filler lexicon, structural translationese, em-dash, or clause-stacking alerts."])),
     ]
 
     out_path = args.out or os.path.join(os.path.dirname(doc_path), "deliverable_audit_report.md")
@@ -293,7 +690,12 @@ def main() -> int:
 
     after_hash = sha256_file(doc_path)
     assert before_hash == after_hash, "Source file hash changed during read-only audit!"
-    print(f"Audit complete: {score}/100 (Grade {grade}) -> {out_path}")
+    print(
+        f"Audit complete [{resolved_register}]: {score}/100 (Grade {grade} | {gate_status}) "
+        f"[MustFix={len(p4_must_fix)}, Style={len(p4_style)}] -> {out_path}"
+    )
+    if args.fail_on_blocked and gate_status.startswith("BLOCKED"):
+        return 2
     return 0
 
 

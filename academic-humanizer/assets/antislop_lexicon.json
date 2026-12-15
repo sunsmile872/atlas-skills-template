@@ -1,0 +1,880 @@
+{
+  "schema_version": "2.0",
+  "description": "Single Source of Truth (SSOT) Anti-Slop lexicon & register-aware rule bank for Atlas (academic-humanizer, clinical-academic-editor, pmr-slide-auditor, antislop-copywriting, patient-guide-maker).",
+  "registers": [
+    "clinical_academic",
+    "patient_facing",
+    "clinic_copy",
+    "general_thai"
+  ],
+  "rules": {
+    "universal_en_banned": [
+      {
+        "id": "en_crucial",
+        "pattern": "\\bcrucial\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype word 'crucial' -> use specific clinical/functional wording (e.g., necessary, primary, key)"
+      },
+      {
+        "id": "en_paramount",
+        "pattern": "\\bparamount\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype word 'paramount' -> state concrete importance with evidence"
+      },
+      {
+        "id": "en_testament",
+        "pattern": "\\btestament\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype word 'testament' -> state direct evidence"
+      },
+      {
+        "id": "en_game_changer",
+        "pattern": "\\bgame[- ]changer\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype word 'game-changer' -> quantify the actual effect or improvement"
+      },
+      {
+        "id": "en_revolutionary",
+        "pattern": "\\brevolutionary\\b|\\brevolutionize\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype word 'revolutionary' -> describe the specific mechanism or change"
+      },
+      {
+        "id": "en_landscape",
+        "pattern": "\\blandscape\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Abstract AI word 'landscape' -> use 'field', 'practice', or name the clinical domain"
+      },
+      {
+        "id": "en_beacon",
+        "pattern": "\\bbeacon\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Figurative AI word 'beacon' -> replace with concrete wording"
+      },
+      {
+        "id": "en_delve",
+        "pattern": "\\bdelves?\\b|\\bdelving\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI tell 'delve' -> use 'examine', 'evaluate', or 'analyze'"
+      },
+      {
+        "id": "en_cutting_edge",
+        "pattern": "\\bcutting[- ]edge\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype phrase 'cutting-edge' -> name the exact technology or year"
+      },
+      {
+        "id": "en_furthermore",
+        "pattern": "\\bfurthermore\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI connective overuse 'furthermore' -> let sentence logic carry or use 'also' / 'in addition'"
+      },
+      {
+        "id": "en_paves_the_way",
+        "pattern": "\\bpaves? the way\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Significance hype 'paves the way' -> state the concrete next step"
+      },
+      {
+        "id": "en_sheds_light",
+        "pattern": "\\bsheds? light on\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Significance hype 'sheds light on' -> use 'clarifies' or 'characterizes'"
+      },
+      {
+        "id": "en_important_to_note",
+        "pattern": "\\bit is (?:important|worth) (?:to note|noting) that\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Boilerplate filler -> delete opener and state the point directly"
+      },
+      {
+        "id": "en_should_be_emphasized",
+        "pattern": "\\bit should be emphasized that\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Boilerplate filler -> delete opener and let the data emphasize itself"
+      },
+      {
+        "id": "en_several_studies",
+        "pattern": "\\bseveral studies have shown\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Vague attribution -> cite the specific trials and outcomes directly"
+      },
+      {
+        "id": "en_fundamentally",
+        "pattern": "\\bfundamentally\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Persuasive trope 'fundamentally' -> delete or specify the exact mechanism"
+      },
+      {
+        "id": "en_at_its_core",
+        "pattern": "\\bat its core\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Persuasive trope 'at its core' -> state the point directly"
+      },
+      {
+        "id": "en_underscore",
+        "pattern": "\\bunderscores?\\b|\\bunderscoring\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI vocabulary 'underscore' -> use 'supports', 'shows', or 'highlights'"
+      },
+      {
+        "id": "en_tapestry",
+        "pattern": "\\btapestry\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI vocabulary 'tapestry' -> replace with literal domain terminology"
+      },
+      {
+        "id": "en_intricate",
+        "pattern": "\\bintricate\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI vocabulary 'intricate' -> describe the actual structural/physiological complexity"
+      },
+      {
+        "id": "en_pivotal",
+        "pattern": "\\bpivotal\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI hype 'pivotal' -> replace with evidence-backed descriptor"
+      },
+      {
+        "id": "en_seamless",
+        "pattern": "\\bseamless(?:ly)?\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI marketing word 'seamless' -> describe how the integration works"
+      },
+      {
+        "id": "en_showcase",
+        "pattern": "\\bshowcas(?:e|es|ed|ing)\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI vocabulary 'showcase' -> use 'present', 'report', or 'show'"
+      },
+      {
+        "id": "en_realm",
+        "pattern": "\\brealm\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "AI vocabulary 'realm' -> use 'domain', 'setting', or name the specialty"
+      },
+      {
+        "id": "en_notably_opener",
+        "pattern": "(?<![A-Za-z])notably,",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Boilerplate emphasis 'Notably,' -> delete and state the result directly"
+      },
+      {
+        "id": "en_importantly_opener",
+        "pattern": "(?<![A-Za-z])importantly,",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Boilerplate emphasis 'Importantly,' -> delete and state the point directly"
+      },
+      {
+        "id": "en_in_conclusion",
+        "pattern": "(?<![A-Za-z])in conclusion,",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Formulaic closer 'In conclusion,' -> state the takeaway directly"
+      },
+      {
+        "id": "en_opens_new_avenues",
+        "pattern": "\\bopens? new avenues\\b|\\bbridges? the gap\\b",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "clinic_copy", "general_thai"],
+        "hint": "Significance cliché -> state the exact clinical or methodological gap addressed"
+      }
+    ],
+    "en_overclaim_verbs": [
+      {
+        "id": "en_overclaim_prove",
+        "pattern": "\\b(?:proves?|proved|proven)\\b",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "clinic_copy"],
+        "hint": "Over-claiming verb: empirical clinical work shows/suggests/provides evidence; it does not 'prove'"
+      },
+      {
+        "id": "en_overclaim_guarantee",
+        "pattern": "\\bguarantees?\\b",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "clinic_copy"],
+        "hint": "Over-claiming verb 'guarantee' -> state observed probability, effect size, or CI instead"
+      }
+    ],
+    "thai_medical_calques": [
+      {
+        "id": "th_calque_ppt",
+        "pattern": "ธรณีความเจ็บปวด",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ระดับความไวต่อแรงกดเจ็บ (pressure pain threshold: PPT)' หรือ 'ค่า PPT'"
+      },
+      {
+        "id": "th_calque_double_blind",
+        "pattern": "ปกปิดสองทาง",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ในชื่อเรื่องใช้ 'แบบปกปิดทั้งสองฝ่าย (Double-Blind)' ในเนื้อหาใช้ทับศัพท์ 'double-blind'"
+      },
+      {
+        "id": "th_calque_parallel_rct",
+        "pattern": "สุ่มขนาน",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'แบบสุ่มเปรียบเทียบสองกลุ่มคู่ขนาน (parallel-group randomized)' หรือ 'parallel-group RCT'"
+      },
+      {
+        "id": "th_calque_blinded_assessor_1",
+        "pattern": "ผู้ประเมินปกปิด",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ผู้ประเมินผลที่ไม่ทราบกลุ่มการรักษา (blinded assessor)' หรือ 'ผู้ประเมินผล (blinded assessor)'"
+      },
+      {
+        "id": "th_calque_blinded_assessor_2",
+        "pattern": "ผู้ประเมินที่ถูกปกปิด",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ผู้ประเมินผลที่ไม่ทราบกลุ่มการรักษา (blinded assessor)' หรือ 'ผู้ประเมินผล (blinded assessor)'"
+      },
+      {
+        "id": "th_calque_blinding_index",
+        "pattern": "ดัชนีการปกปิด",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ทับศัพท์ 'ค่า Bang's blinding index'"
+      },
+      {
+        "id": "th_calque_carryover",
+        "pattern": "ผลค้างข้ามรอบ",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ผลตกค้างจากการรักษารอบก่อน (carryover effect)' หรือทับศัพท์ 'carryover effect'"
+      },
+      {
+        "id": "th_calque_active_mtrp",
+        "pattern": "จุดกดเจ็บที่ทำงานอยู่",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'จุดกดเจ็บชนิดแสดงอาการ (active MTrP)' หรือ 'จุดกดเจ็บ active MTrP'"
+      },
+      {
+        "id": "th_calque_ndi",
+        "pattern": "ความบกพร่องของคอ",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'คะแนนความสามารถในการใช้งานคอ (Neck Disability Index: NDI)' หรือ 'คะแนน NDI'"
+      },
+      {
+        "id": "th_calque_gentle_stretch",
+        "pattern": "ท่ายืดเกร็ง",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "patient_facing"],
+        "hint": "คำขัดกันเอง (stretch + contract): ใช้ 'ท่ายืดกล้ามเนื้อบ่าเบาๆ (gentle stretch)'"
+      },
+      {
+        "id": "th_calque_subjective",
+        "pattern": "เชิงอัตวิสัย",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ค่าที่ขึ้นกับการรับรู้ความรู้สึกของผู้ป่วย (subjective outcome)'"
+      },
+      {
+        "id": "th_calque_objective",
+        "pattern": "เชิงวัตถุวิสัย",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ค่าที่วัดได้เชิงปริมาณโดยตรง (objective outcome)' หรือทับศัพท์ 'objective'"
+      },
+      {
+        "id": "th_calque_cognition",
+        "pattern": "พุทธิปัญญา",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "patient_facing"],
+        "hint": "ใช้ 'ภาวะสับสน ความจำเสื่อม หรือบกพร่องทางการรับรู้และการสื่อสาร'"
+      },
+      {
+        "id": "th_calque_robustness",
+        "pattern": "ความคงทนของผลลัพธ์",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "ใช้ 'ความสอดคล้องของผลลัพธ์ (sensitivity analysis)'"
+      },
+      {
+        "id": "th_overclaim_proved",
+        "pattern": "(?:ได้)?พิสูจน์แล้วว่า",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "clinic_copy"],
+        "hint": "กริยา Over-claim: ใช้ 'รายงานว่า', 'พบว่า', หรือ 'แสดงให้เห็นว่า'"
+      },
+      {
+        "id": "th_overclaim_proved_3",
+        "pattern": "พิสูจน์ไว้แล้ว",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "clinic_copy"],
+        "hint": "กริยา Over-claim: ใช้ 'รายงานไว้แล้ว' หรือ 'พบว่า'"
+      },
+      {
+        "id": "th_overclaim_proved_4",
+        "pattern": "พิสูจน์ซ้ำ",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic", "clinic_copy"],
+        "hint": "กริยา Over-claim: ใช้ 'รายงานผลสอดคล้องกันว่า' หรือ 'ยืนยันตรงกันว่า'"
+      },
+      {
+        "id": "th_hype_mystery",
+        "pattern": "ปริศนาจากงาน",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "สำนวน AI hype: ใช้ 'ประเด็นที่ยังไม่มีข้อสรุปชัดเจนจากการศึกษาของ...'"
+      },
+      {
+        "id": "th_hype_lingering_q",
+        "pattern": "ตอบคำถามที่ค้างคา",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "สำนวน AI hype: ใช้ 'เพื่ออธิบายกลไกที่ยังไม่มีข้อสรุปชัดเจน...'"
+      },
+      {
+        "id": "th_calque_conservative",
+        "pattern": "อนุรักษนิยม",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลผิดบริบทจาก conservative estimate (การเมือง): ใช้ 'แบบรัดกุม (conservative)' หรือทับศัพท์ 'conservative'"
+      },
+      {
+        "id": "th_calque_washout_1",
+        "pattern": "ระยะซักล้าง",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก washout period: ใช้ 'ระยะพักล้างฤทธิ์ (washout period)' หรือทับศัพท์ 'washout period'"
+      },
+      {
+        "id": "th_calque_washout_2",
+        "pattern": "ระยะชะล้าง",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก washout period: ใช้ 'ระยะพักล้างฤทธิ์ (washout period)' หรือทับศัพท์ 'washout period'"
+      },
+      {
+        "id": "th_calque_ceiling",
+        "pattern": "ผลกระทบเพดาน",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก ceiling effect: ใช้ทับศัพท์ 'ceiling effect'"
+      },
+      {
+        "id": "th_calque_floor",
+        "pattern": "ผลกระทบพื้น",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก floor effect: ใช้ทับศัพท์ 'floor effect'"
+      },
+      {
+        "id": "th_calque_confounder",
+        "pattern": "ตัวแปรสับสน",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก confounding variable: ใช้ 'ตัวแปรกวน (confounder)'"
+      },
+      {
+        "id": "th_calque_naive",
+        "pattern": "ไร้เดียงสา",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลผิดบริบทจาก treatment-naive: ใช้ 'ผู้ป่วยที่ยังไม่เคยได้รับการรักษามาก่อน (treatment-naive)'"
+      },
+      {
+        "id": "th_calque_itt",
+        "pattern": "ความตั้งใจที่จะรักษา",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก intention-to-treat: ใช้ทับศัพท์ 'การวิเคราะห์แบบ intention-to-treat (ITT)'"
+      },
+      {
+        "id": "th_calque_sham_fake",
+        "pattern": "การกระตุ้นจอมปลอม",
+        "match_type": "literal",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก sham stimulation: ใช้ 'การกระตุ้นหลอก (sham stimulation)' หรือ 'กลุ่ม sham'"
+      },
+      {
+        "id": "th_calque_arm_regex",
+        "pattern": "เปรียบเทียบ\\s*\\d+\\s*แขน|ทั้ง\\s*\\d+\\s*แขน(?:การรักษา|คู่ขนาน|ทดลอง|วิจัย)|\\d+\\s*แขนคู่ขนาน|แขน\\s*Sham|แขนทดลอง",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["clinical_academic"],
+        "hint": "คำแปลตรงตัวจาก trial arm: ใช้ 'กลุ่มการรักษา (2-arm)', 'กลุ่มควบคุมหลอก (Sham)', 'กลุ่มทดลอง'"
+      }
+    ],
+    "thai_structural_tells": [
+      {
+        "id": "th_struct_not_only_but_also",
+        "pattern": "ไม่เพียงแต่[^\\n.。]{2,60}แต่ยัง",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "สูตรคู่ตรงข้ามแบบแปลอังกฤษ ('not only... but also') -> เขียนเรียงตรงๆ เช่น 'ช่วยทั้ง X และ Y'"
+      },
+      {
+        "id": "th_struct_reflecting_tail",
+        "pattern": "(?:ซึ่งสะท้อนให้เห็นถึง|อันนำไปสู่|เป็นการตอกย้ำว่า|ซึ่งแสดงให้เห็นถึงความสำคัญของ)",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "หางประโยคแบบ `-ing` tail ที่ไม่เพิ่มข้อมูลใหม่ -> ตัดหางออกหรือเขียนเป็นข้อเท็จจริงเฉพาะเจาะจง"
+      },
+      {
+        "id": "th_struct_crucial_role",
+        "pattern": "มีบทบาทสำคัญ(?:อย่างยิ่ง)?ในการ",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "คำแปลตรงตัวจาก 'plays a crucial role in' -> ระบุกลไกหรือผลลัพธ์ตรงๆ"
+      },
+      {
+        "id": "th_struct_in_terms_of",
+        "pattern": "ในแง่ของ",
+        "match_type": "literal",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "คำแปลตรงตัวจาก 'in terms of' -> ใช้ 'ด้าน...' หรือระบุตัวชี้วัดตรงๆ"
+      },
+      {
+        "id": "th_struct_fast_paced_era",
+        "pattern": "ในยุคปัจจุบันที่(?:มี)?การเปลี่ยนแปลง|ในโลกยุคปัจจุบันที่",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "ประโยคเกริ่นลอยๆ ('In today's fast-paced world') -> ตัดทิ้งและเข้าประเด็นทันที"
+      },
+      {
+        "id": "th_struct_passive_designed_for",
+        "pattern": "ถูกออกแบบมาเพื่อ|ถูกพัฒนาขึ้นเพื่อ",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "Passive แบบแปลอังกฤษ ('is designed to') -> ปรับเป็น Active เช่น 'ใช้เพื่อ...' หรือ 'สร้างขึ้นเพื่อ...'"
+      },
+      {
+        "id": "th_struct_passive_by",
+        "pattern": "(?:ถูกประเมิน|ได้รับการประเมิน|ถูกวัด|ได้รับการวัด|ถูกตรวจ|ได้รับการตรวจ)[^\\n.。]{0,30}โดย",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "Passive แบบแปลอังกฤษ ('assessed/measured by') -> ปรับเป็น Active เช่น 'ผู้ประเมินวัด...' หรือ 'แพทย์ตรวจ...'"
+      },
+      {
+        "id": "th_struct_worth_noting",
+        "pattern": "เป็นที่น่าสังเกตว่า|สิ่งสำคัญที่ควรทราบคือ|กล่าวโดยสรุป(?:แล้ว)?",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["clinical_academic", "patient_facing", "clinic_copy", "general_thai"],
+        "hint": "คำเกริ่นฟุ่มเฟือยแบบ AI -> ตัดออกแล้วขึ้นข้อเท็จจริงเลย"
+      }
+    ],
+    "patient_unexplained_jargon": [
+      {
+        "id": "pt_double_blind",
+        "pattern": "(?<![A-Za-z])(?:double|single)[- ]blind(?:ed)?(?![A-Za-z])",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "เอกสารคนไข้ (ป.6): หลีกเลี่ยงศัพท์ 'double-blind' ลอยๆ ให้อธิบายว่า 'ทั้งท่านและผู้วัดจะไม่ทราบว่าได้รับกลุ่มจริงหรือกลุ่มหลอก'"
+      },
+      {
+        "id": "pt_washout",
+        "pattern": "(?<![A-Za-z])washout(?:\\s+period)?(?![A-Za-z])",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "เอกสารคนไข้ (ป.6): อธิบายเป็น 'ช่วงพักระหว่างการรักษาเพื่อให้ฤทธิ์ของรอบแรกหมดไปก่อน'"
+      },
+      {
+        "id": "pt_carryover",
+        "pattern": "(?<![A-Za-z])carryover(?:\\s+effect)?(?![A-Za-z])",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "เอกสารคนไข้ (ป.6): อธิบายเป็น 'ผลที่ยังค้างอยู่จากการรักษารอบก่อน'"
+      },
+      {
+        "id": "pt_itt_pp",
+        "pattern": "(?<![A-Za-z])(?:intention-to-treat|per-protocol|confounder|covariate|sensitivity analysis|blinding index)(?![A-Za-z])",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "ศัพท์สถิติวิจัยไม่ควรโผล่ในเอกสารคนไข้ (PIS/ICF/Handout) โดยไม่อธิบายภาษาชาวบ้าน"
+      },
+      {
+        "id": "pt_sham",
+        "pattern": "(?<![A-Za-z])sham(?![A-Za-z])",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "เอกสารคนไข้ (ป.6): อธิบายเป็น 'กลุ่มควบคุมหลอก' หรือ 'การกระตุ้นหลอก (sham)'"
+      },
+      {
+        "id": "pt_clinical_acronyms",
+        "pattern": "(?<![A-Za-z])(?:PPT|SWV|MTrP|CMAP|SNAP|MUAP|NDI|CSI|ANCOVA|LMM|GEE|EPV)(?![A-Za-z])",
+        "match_type": "regex",
+        "case_sensitive": true,
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "ตัวย่อทางการแพทย์/สถิติโผล่ลอยๆ ในเอกสารคนไข้ -> อธิบายความหมายภาษาชาวบ้าน (ระดับ ป.6) ประกบด้วย"
+      },
+      {
+        "id": "pt_latin_anatomy",
+        "pattern": "(?<![A-Za-z])(?:Patella|Tibia|Scapula|Quadriceps|Trapezius|Hamstrings?)(?![A-Za-z])",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["patient_facing"],
+        "requires_thai_explanation_nearby": true,
+        "hint": "ชื่อกายวิภาคภาษาอังกฤษลอยๆ ในเอกสารคนไข้ -> ใช้คำชาวบ้าน เช่น 'ลูกสะบ้า', 'หน้าแข้ง', 'สะบัก', 'กล้ามเนื้อต้นขา/บ่า'"
+      },
+      {
+        "id": "pt_stiff_bureaucratic",
+        "pattern": "ปฏิบัติตามคำแนะนำอย่างเคร่งครัดเพื่อประสิทธิภาพสูงสุด|พึงปฏิบัติตาม|อนึ่งผู้เข้าร่วมวิจัย",
+        "match_type": "regex",
+        "severity": "style_polish",
+        "registers": ["patient_facing"],
+        "hint": "ภาษาทางราชการแข็งเกินไปสำหรับคนไข้ -> ปรับเป็นภาษาพูดสุภาพและชัดเจน"
+      }
+    ],
+    "aesthetic_clinic_hype": [
+      {
+        "id": "cl_miracle_claims",
+        "pattern": "ย้อนวัยอย่างมหัศจรรย์|ผลลัพธ์เหนือระดับ|เปลี่ยนคุณเป็นคนใหม่|พลิกโฉมความงาม|ที่สุดแห่งนวัตกรรม|สวยสั่งได้",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["clinic_copy"],
+        "hint": "คำโฆษณาเกินจริงแบบ AI (เสี่ยงผิดเกณฑ์แพทยสภา/อย.) -> อธิบายด้วยกลไก กายวิภาค และชนิดหัตถการจริง"
+      },
+      {
+        "id": "cl_absolute_guarantee",
+        "pattern": "ปลอดภัย\\s*100%|ไร้ผลข้างเคียง\\s*100%|หายขาด\\s*100%|เห็นผล\\s*100%|เห็นผลถาวร|การันตีผลลัพธ์",
+        "match_type": "regex",
+        "severity": "must_fix",
+        "registers": ["clinic_copy"],
+        "hint": "ห้ามรับประกันผลลัพธ์ 100% หรือถาวร (ผิดกฎแพทยสภา/อย.) -> ระบุระยะเวลาคงตัวตามหลักฐานและผลข้างเคียงที่อาจพบ"
+      }
+    ]
+  },
+  "slide_profiles": {
+    "universal_slides": [
+      {
+        "pattern": "(?:\\blandmark\\s+(?:rct|trial|study|paper|publication)\\b|ระดับ\\s*landmark)",
+        "hint": "Banned hype phrase 'Landmark study/RCT' (anatomical landmark is allowed)"
+      },
+      {
+        "pattern": "\\bworkhorse\\b",
+        "hint": "Banned slang 'Workhorse'"
+      },
+      {
+        "pattern": "\\baxiom\\b",
+        "hint": "Banned word 'Axiom'"
+      },
+      {
+        "pattern": "—",
+        "hint": "Banned em-dash (use colon, comma, parentheses, or hyphen)"
+      }
+    ],
+    "pmr_board": [
+      {
+        "pattern": "กฎเหล็ก",
+        "hint": "Banned dramatic phrase 'กฎเหล็ก'"
+      },
+      {
+        "pattern": "ท่องให้ขึ้นใจ",
+        "hint": "Banned condescending phrase 'ท่องให้ขึ้นใจ'"
+      },
+      {
+        "pattern": "ระบาดวิทยา",
+        "hint": "Banned Thai translation for Epidemiology (use 'Epidemiology')"
+      },
+      {
+        "pattern": "สาเหตุการเกิดโรค",
+        "hint": "Banned Thai translation for Etiology (use 'Etiology')"
+      },
+      {
+        "pattern": "ความพิการ",
+        "hint": "Banned term 'ความพิการ' for joint deformity (use 'Deformity' or 'ข้อผิดรูป')"
+      },
+      {
+        "pattern": "ทแยงไขว้",
+        "hint": "Banned translation for figure-of-eight (use 'figure of eight')"
+      },
+      {
+        "pattern": "การลดบวมเชิงรุก",
+        "hint": "Banned unnatural translation (use 'การลดบวมอย่าง aggressive')"
+      },
+      {
+        "pattern": "จะสั่งจ่าย.*เสมอ",
+        "hint": "Banned rigid/absolute phrasing (use flexible clinical phrasing)"
+      },
+      {
+        "pattern": "หลักการชีวกลศาสตร์พื้นฐาน",
+        "hint": "Banned phrase 'หลักการชีวกลศาสตร์พื้นฐาน'"
+      },
+      {
+        "pattern": "ลูกสะบ้า",
+        "hint": "Banned Thai anatomical term 'ลูกสะบ้า' (use 'Patella')"
+      },
+      {
+        "pattern": "บนเสื่อกายภาพ",
+        "hint": "Banned awkward phrase 'บนเสื่อกายภาพ' (use clean exercise names)"
+      },
+      {
+        "pattern": "เพื่อรักษาแนวเชิงกราน",
+        "hint": "Banned awkward phrase (use 'เพื่อเพิ่ม Pelvic stability และป้องกันไม่ให้เดินหลังแอ่นชดเชย')"
+      },
+      {
+        "pattern": "ชีวกลศาสตร์",
+        "hint": "Banned Thai translation (use 'Biomechanics')"
+      },
+      {
+        "pattern": "คว่ำ-หงาย|คว่ำหงาย",
+        "hint": "Banned Thai translation (use 'Pronation และ Supination')"
+      },
+      {
+        "pattern": "คานงัด|ก้านคาน|แขนงคาน",
+        "hint": "Banned translation (use 'Lever arm')"
+      },
+      {
+        "pattern": "ข้อต่อชีวภาพ|ข้อเข่าชีวภาพ",
+        "hint": "Banned phrase (use 'ข้อต่อ' or 'ข้อเข่า')"
+      },
+      {
+        "pattern": "กระดูกหน้าแข้ง",
+        "hint": "Banned Thai anatomical term (use 'Tibia')"
+      },
+      {
+        "pattern": "กระดูกสะบัก",
+        "hint": "Banned Thai anatomical term (use 'Scapula')"
+      }
+    ],
+    "amputation": [
+      {
+        "pattern": "สูญเสียรยางค์|การตัดรยางค์",
+        "hint": "Banned Thai translation for Amputation (use 'Amputation')"
+      },
+      {
+        "pattern": "ผู้พิการแขนขาขาด|คนไข้ตัดขา",
+        "hint": "Banned phrase for Amputee (use 'Amputee')"
+      },
+      {
+        "pattern": "ตอขา|\\bstumps?\\b",
+        "hint": "Banned Thai/slang word for residual limb (use 'residual limb')"
+      },
+      {
+        "pattern": "เบ้าเทียม",
+        "hint": "Banned awkward term (use 'เบ้าขาเทียม' or 'Prosthetic socket')"
+      },
+      {
+        "pattern": "ข้างที่ตัด",
+        "hint": "Banned phrase (use 'ฝั่ง Prosthetic side')"
+      },
+      {
+        "pattern": "\\bPLP\\b",
+        "hint": "Banned abbreviation (use full 'Phantom Limb Pain')"
+      },
+      {
+        "pattern": "\\bRLP\\b",
+        "hint": "Banned abbreviation (use full 'Residual Limb Pain')"
+      }
+    ],
+    "ambiguous_abbrevs": [
+      {
+        "pattern": "\\bNS\\b",
+        "hint": "Ambiguous abbreviation 'NS' (clashes with Normal Saline; use 'not significant' or '(not sig.)')"
+      },
+      {
+        "pattern": "\\blit\\b",
+        "hint": "Informal abbreviation 'lit' (use 'range' or 'published cohorts')"
+      },
+      {
+        "pattern": "\\bSQ\\b",
+        "hint": "Use 'Subcutaneous' / 'Subcut.' instead of 'SQ'"
+      },
+      {
+        "pattern": "\\bmeta\\b(?!-analys|-analytic)",
+        "hint": "Standalone 'meta' (use 'meta-analysis')"
+      },
+      {
+        "pattern": "\\bq\\d+h\\b",
+        "hint": "Use 'every N h' / 'every N hours' instead of 'q2h'"
+      }
+    ]
+  },
+  "cross_lingual_pairs": [
+    {
+      "id": "xl_active_mtrp",
+      "en_pattern": "(?<![A-Za-z])(?:active\\s+MTrP|active\\s+myofascial\\s+trigger\\s+points?)(?![A-Za-z])",
+      "banned_th_calques": ["จุดกดเจ็บที่ทำงานอยู่"],
+      "preferred_th": "จุดกดเจ็บชนิดแสดงอาการ (active MTrP) / จุดกดเจ็บ active MTrP"
+    },
+    {
+      "id": "xl_ppt",
+      "en_pattern": "(?<![A-Za-z])(?:pressure\\s+pain\\s+threshold|PPT)(?![A-Za-z])",
+      "banned_th_calques": ["ธรณีความเจ็บปวด"],
+      "preferred_th": "ระดับความไวต่อแรงกดเจ็บ (PPT) / ค่า PPT"
+    },
+    {
+      "id": "xl_double_blind",
+      "en_pattern": "(?<![A-Za-z])double[- ]blind(?:ed)?(?![A-Za-z])",
+      "banned_th_calques": ["ปกปิดสองทาง"],
+      "preferred_th": "แบบปกปิดทั้งสองฝ่าย (Double-Blind) / double-blind"
+    },
+    {
+      "id": "xl_blinded_assessor",
+      "en_pattern": "(?<![A-Za-z])blinded\\s+assessor(?![A-Za-z])",
+      "banned_th_calques": ["ผู้ประเมินปกปิด", "ผู้ประเมินที่ถูกปกปิด"],
+      "preferred_th": "ผู้ประเมินผลที่ไม่ทราบกลุ่มการรักษา (blinded assessor)"
+    },
+    {
+      "id": "xl_carryover",
+      "en_pattern": "(?<![A-Za-z])carryover(?:\\s+effect)?(?![A-Za-z])",
+      "banned_th_calques": ["ผลค้างข้ามรอบ"],
+      "preferred_th": "ผลตกค้างจากการรักษารอบก่อน (carryover effect)"
+    },
+    {
+      "id": "xl_washout",
+      "en_pattern": "(?<![A-Za-z])washout(?:\\s+period)?(?![A-Za-z])",
+      "banned_th_calques": ["ระยะซักล้าง", "ระยะชะล้าง"],
+      "preferred_th": "ระยะพักล้างฤทธิ์ (washout period) / washout period"
+    },
+    {
+      "id": "xl_conservative",
+      "en_pattern": "(?<![A-Za-z])conservative(?:\\s+estimate|\\s+management|\\s+treatment)?(?![A-Za-z])",
+      "banned_th_calques": ["อนุรักษนิยม"],
+      "preferred_th": "แบบรัดกุม (conservative) / การรักษาแบบประคับประคอง (conservative)"
+    },
+    {
+      "id": "xl_trial_arm",
+      "en_pattern": "(?<![A-Za-z])(?:2-arm|two-arm|parallel\\s+arms?|sham\\s+arm|experimental\\s+arm)(?![A-Za-z])",
+      "banned_th_calques": ["เปรียบเทียบ 2 แขน", "2 แขนคู่ขนาน", "แขน Sham", "แขนทดลอง"],
+      "preferred_th": "2 กลุ่มการรักษา (2-arm) / กลุ่มควบคุมหลอก (Sham) / กลุ่มทดลอง"
+    },
+    {
+      "id": "xl_confounder",
+      "en_pattern": "(?<![A-Za-z])confound(?:er|ing)(?![A-Za-z])",
+      "banned_th_calques": ["ตัวแปรสับสน"],
+      "preferred_th": "ตัวแปรกวน (confounder)"
+    },
+    {
+      "id": "xl_itt",
+      "en_pattern": "(?<![A-Za-z])intention-to-treat(?![A-Za-z])",
+      "banned_th_calques": ["ความตั้งใจที่จะรักษา"],
+      "preferred_th": "การวิเคราะห์แบบ intention-to-treat (ITT)"
+    },
+    {
+      "id": "xl_ceiling_floor",
+      "en_pattern": "(?<![A-Za-z])(?:ceiling|floor)\\s+effect(?![A-Za-z])",
+      "banned_th_calques": ["ผลกระทบเพดาน", "ผลกระทบพื้น"],
+      "preferred_th": "ceiling effect / floor effect"
+    },
+    {
+      "id": "xl_treatment_naive",
+      "en_pattern": "(?<![A-Za-z])treatment[- ]naive(?![A-Za-z])",
+      "banned_th_calques": ["ไร้เดียงสา"],
+      "preferred_th": "ผู้ป่วยที่ยังไม่เคยได้รับการรักษามาก่อน (treatment-naive)"
+    },
+    {
+      "id": "xl_sensitivity",
+      "en_pattern": "(?<![A-Za-z])sensitivity\\s+analysis(?![A-Za-z])",
+      "banned_th_calques": ["ความคงทนของผลลัพธ์"],
+      "preferred_th": "ตรวจสอบความสอดคล้องของผลลัพธ์ (sensitivity analysis)"
+    },
+    {
+      "id": "xl_sham_stim",
+      "en_pattern": "(?<![A-Za-z])sham\\s+stimulation(?![A-Za-z])",
+      "banned_th_calques": ["การกระตุ้นจอมปลอม"],
+      "preferred_th": "การกระตุ้นหลอก (sham stimulation)"
+    }
+  ]
+}

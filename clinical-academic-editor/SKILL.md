@@ -35,15 +35,26 @@ python3 ~/.gemini/config/skills/clinical-academic-editor/scripts/citation_engine
 python3 ~/.gemini/config/skills/clinical-academic-editor/scripts/citation_engine.py resequence path/to/draft.md -i
 ```
 
-### 2. 4-Pillar Deliverable Auditor (`deliverable_auditor.py`)
-Audits read-only with SHA-256 byte-level invariance proof across:
-- **Pillar 1**: Forward/reverse citation completeness & live API verification
+### 2. 4-Pillar Deliverable Auditor (`deliverable_auditor.py` v2.0)
+Audits read-only with SHA-256 byte-level invariance proof using the central SSOT lexicon (`~/.gemini/config/skills/academic-humanizer/assets/antislop_lexicon.json`):
+- **Pillar 1**: Forward/reverse citation completeness & live API verification (handles References placed mid-document such as Med{{INSTITUTION}} Section 14)
 - **Pillar 2**: Statistical consistency ($0 \le p \le 1$, reject $p = 0.000$, subgroup sums $n_A + n_B = N$, percentage accuracy, Peduzzi $\text{EPV} \ge 10$, `SOT.md` cross-check)
 - **Pillar 3**: Balanced LaTeX math delimiters (`$...$`, `$$...$$`) & SI unit spacing (`15 mm Hg`, not `15mmHg`)
-- **Pillar 4**: Banned AI lexicon & long clause-stacked sentences ($> 45$ words)
+- **Pillar 4**: Register-aware Anti-Slop v2 (auto-excludes `## References` / `## เอกสารอ้างอิง`, detects register automatically or via `--register {clinical_academic,patient_facing,clinic_copy,general_thai}`, checks Thai calques, Thai Translationese syntax, dual-language sentence complexity, Patient Readability Guard, Cross-Lingual EN↔TH Echo, and splits findings into **🔴 Must Fix [Gate-Blocking, grade capped at C]** vs **🟡 Style Polish [Advisory]** with exact line numbers `L<num>`).
 
 ```bash
+# Auto-detect register (Protocol -> clinical_academic; PIS/ICF/Handout -> patient_facing; Clinic -> clinic_copy)
 python3 ~/.gemini/config/skills/clinical-academic-editor/scripts/deliverable_auditor.py path/to/draft.md --sot path/to/SOT.md
+
+# Explicit register override (e.g., patient handout or clinic copy)
+python3 ~/.gemini/config/skills/clinical-academic-editor/scripts/deliverable_auditor.py path/to/handout.md --register patient_facing --skip-net
+```
+
+To permanently add newly discovered Thai calques or hype patterns across all Atlas auditors, use:
+```bash
+python3 ~/.gemini/config/skills/academic-humanizer/scripts/antislop_lexicon_cli.py add \
+  --group thai_medical_calques --id th_calque_<slug> --pattern "<term>" \
+  --severity must_fix --registers clinical_academic --hint "<preferred phrasing>"
 ```
 
 Walk through the generated `citation_audit_report.md` and `deliverable_audit_report.md` with the investigator before applying manual edits.
