@@ -772,6 +772,7 @@ def finalize_jc_slide_numbers(prs):
         p.font.size = Pt(9.5)
         p.font.bold = True
         p.font.color.rgb = RGBColor(148, 163, 184) if is_dark else COLOR_TEXT_MUTED
+    enforce_canva_run_colors(prs)
 
 
 def add_jc_left_accent_cards_slide(prs, title_text, cards, cols=2, ref_text=""):
@@ -1035,4 +1036,109 @@ def add_jc_checklist_slide(prs, title_text, checklist_img, verdicts, ref_text=""
         rp.font.size = Pt(14)
         rp.font.color.rgb = COLOR_TEXT_MAIN
     return slide
+
+
+def _rgb_from_hex(hex_str):
+    hx = (hex_str or "").strip().lstrip("#")
+    if len(hx) == 6:
+        return RGBColor(int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16))
+    return None
+
+
+def _is_shape_fill_dark(el):
+    srgbs = el.xpath("./p:spPr/a:solidFill/a:srgbClr")
+    if not srgbs:
+        return False
+    hx = srgbs[0].get("val", "")
+    if len(hx) != 6:
+        return False
+    r, g, b = int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16)
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128
+
+
+def _sync_text_frame_run_colors(tf, fallback_rgb):
+    from pptx.enum.dml import MSO_COLOR_TYPE
+
+    for p in tf.paragraphs:
+        if not p.font.name:
+            p.font.name = FONT_BODY
+        p_rgb = None
+        if p.font.color.type == MSO_COLOR_TYPE.RGB:
+            p_rgb = p.font.color.rgb
+        else:
+            def_srgb = p._p.xpath("./a:pPr/a:defRPr/a:solidFill/a:srgbClr")
+            if def_srgb:
+                p_rgb = _rgb_from_hex(def_srgb[0].get("val", ""))
+        p_size = p.font.size
+        p_bold = p.font.bold
+        p_italic = p.font.italic
+
+        for r in p.runs:
+            if not r.font.name:
+                r.font.name = FONT_BODY
+            if r.font.size is None and p_size is not None:
+                r.font.size = p_size
+            if r.font.bold is None and p_bold is not None:
+                r.font.bold = p_bold
+            if r.font.italic is None and p_italic is not None:
+                r.font.italic = p_italic
+            if not r._r.xpath("./a:rPr/a:solidFill"):
+                r.font.color.rgb = p_rgb if p_rgb is not None else fallback_rgb
+
+
+def enforce_canva_run_colors(prs):
+    """
+    Guarantee Canva PPTX import color fidelity across every shape and table cell:
+    1. Copy explicit color (or parent <a:defRPr> solidFill) onto every <a:r><a:rPr>.
+    2. Strip <p:style> on text-bearing add_shape elements (or replace <a:fontRef><a:schemeClr val="lt1"/>
+       with <a:srgbClr> matching its primary text color) so Canva never falls back to white text.
+    """
+    from pptx.oxml.ns import qn
+    from pptx.oxml import parse_xml
+
+    def _process_shape(sh):
+        el = sh._element
+        if sh.shape_type == 6 and hasattr(sh, "shapes"):
+            for sub in sh.shapes:
+                _process_shape(sub)
+            return
+
+        if sh.has_text_frame:
+            fallback = COLOR_BG_WHITE if _is_shape_fill_dark(el) else COLOR_TEXT_MAIN
+            _sync_text_frame_run_colors(sh.text_frame, fallback)
+
+            runs = el.xpath(".//a:r")
+            if runs:
+                style_el = el.find(qn("p:style"))
+                if style_el is not None:
+                    has_explicit_fill = bool(el.xpath("./p:spPr/a:solidFill | ./p:spPr/a:noFill"))
+                    has_explicit_ln = bool(el.xpath("./p:spPr/a:ln"))
+                    if has_explicit_fill and has_explicit_ln:
+                        el.remove(style_el)
+                    else:
+                        run_hexes = [c.get("val", "") for c in el.xpath(".//a:r/a:rPr/a:solidFill/a:srgbClr") if len(c.get("val", "")) == 6]
+                        primary_hex = next((h for h in run_hexes if h.upper() != "FFFFFF"), run_hexes[0] if run_hexes else "1E293B")
+                        font_ref = style_el.find(qn("a:fontRef"))
+                        if font_ref is not None:
+                            for lt1 in font_ref.xpath("./a:schemeClr[@val='lt1']"):
+                                font_ref.remove(lt1)
+                            if not font_ref.xpath("./a:srgbClr"):
+                                font_ref.append(parse_xml(f'<a:srgbClr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" val="{primary_hex}"/>'))
+
+        if sh.has_table:
+            for row in sh.table.rows:
+                for cell in row.cells:
+                    cell_srgb = cell._tc.xpath("./a:tcPr/a:solidFill/a:srgbClr")
+                    cell_dark = False
+                    if cell_srgb:
+                        hx = cell_srgb[0].get("val", "")
+                        if len(hx) == 6:
+                            r, g, b = int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16)
+                            cell_dark = (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128
+                    _sync_text_frame_run_colors(cell.text_frame, COLOR_BG_WHITE if cell_dark else COLOR_TEXT_MAIN)
+
+    for slide in prs.slides:
+        for sh in slide.shapes:
+            _process_shape(sh)
+
 
