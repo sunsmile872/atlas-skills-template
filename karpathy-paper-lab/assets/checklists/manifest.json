@@ -90,5 +90,14 @@
         "9. Were the results well-described?"
       ]
     }
+  },
+  "sanra": {
+    "narrative-review-sanra-2019": {
+      "title": "SANRA — Scale for the Assessment of Narrative Review Articles (Baethge et al., 2019)",
+      "file": "SANRA_Baethge_2019_Official.pdf",
+      "json": "sanra_baethge_2019.json",
+      "max_score": 12,
+      "source_url": "https://doi.org/10.1186/s41073-019-0064-8"
+    }
   }
 }

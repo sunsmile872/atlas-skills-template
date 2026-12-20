@@ -8,7 +8,7 @@ SKILLS_SRC_DIR="${ATLAS_SKILLS_SRC_DIR:-$HOME/.gemini/config/skills}"
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/atlas-public-template-sync"
 LAST_ORCH_SHA_FILE="$STATE_DIR/last_orch_blueprint_sha"
-BLUEPRINT_PATHS=(AGENTS.md index.html README.md)
+BLUEPRINT_PATHS=(AGENTS.md index.html README.md projects/Atlas_Studio/engine projects/Atlas_Studio/server projects/Atlas_Studio/ui projects/Atlas_Studio/package.json)
 
 MODE="all"
 DRY_RUN=false
@@ -163,6 +163,13 @@ cmd_sync_atlas() {
   if [[ ! -d "$ATLAS_TEMPLATE_DIR/.git" ]]; then
     echo "❌ atlas-orchestrator-template git repo not found: $ATLAS_TEMPLATE_DIR" >&2
     exit 1
+  fi
+
+  local sync_studio_sh="$ORCHESTRATOR_DIR/scripts/sync_atlas_studio_to_template.sh"
+  if [[ -x "$sync_studio_sh" && "$DRY_RUN" != "true" ]]; then
+    bash "$sync_studio_sh"
+  elif [[ -x "$sync_studio_sh" && "$DRY_RUN" == "true" ]]; then
+    echo "ℹ️  [dry-run] Would run sync_atlas_studio_to_template.sh before pushing."
   fi
 
   run_generic_privacy_gate "$ATLAS_TEMPLATE_DIR"

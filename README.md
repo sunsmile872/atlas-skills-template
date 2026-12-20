@@ -3,8 +3,8 @@
 Personal vault storing all custom-built and curated skills for Antigravity, Claude Code, and agentic workflows.
 This vault is automatically synchronized in real-time from macOS via a lightweight background daemon whenever skills are created, modified, or removed.
 
-**Total Skills**: 50  
-**Last Synchronized**: 2026-12-16 09:24:52  
+**Total Skills**: 51  
+**Last Synchronized**: 2026-12-20 07:55:15  
 
 ---
 
@@ -31,6 +31,7 @@ This vault is automatically synchronized in real-time from macOS via a lightweig
 | **`grilling`** | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |
 | **`hospital-schedule-sync`** | Classifies hospital schedule Excel files (OPD, Night shifts, Activities, 10min talks), merges them into a unified Markdown calendar, and uploads the events to Google Calendar. |
 | **`karpathy-paper-lab`** | Distills clinical, PM&R, or AI/biomedical papers for Journal Club and 10-minute resident talks into a Core Mental Model, Mermaid Evidence Map, Mechanistic Walkthrough, Bounded Analogy, Follow-by-Hand Toy Calculation, Statistical & Arithmetic Reality Check (EPV >= 10, Table 1/CONSORT math, timepoint separation, blinding nuance), official CASP UK (11 checklists) or NIH NHLBI verbatim appraisal, and a 5-question Active Recall Staff Defense Quiz. |
+| **`kku-digital-sign`** | End-to-end {{INSTITUTION}} Digital ID (.p12/.pfx) & Adobe Acrobat PDF signing workflow for macOS and Windows. Guides users to obtain their {{INSTITUTION}} Digital ID and Trust Certificate (TUCTrustedCert.fdf) from i.kku.ac.th, create a 100% transparent handwritten signature (.png and .pdf for Adobe Acrobat) via either background removal from a photo or an offline HTML Signature Pad, configure Adobe Acrobat Trusted Certificates, and cryptographically sign PDFs with pyhanko + visual signature placement. |
 | **`lecture-notes`** | Compiles medical lecture slide PDFs (clean digital slides or lecture photos) and audio recordings (.m4a, .mp3, .wav, Google Drive) into high-resolution iPad study suites with Thai clinical pearls, audio timestamps, case deep dives, and diagnostic infographics. |
 | **`literature_search_biorxiv`** | > |
 | **`literature_search_europepmc`** | > |

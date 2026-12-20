@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{INSTITUTION}} Digital Sign — Signature Pad</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+    p.sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .color-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-btn.active {
+      border-color: #38bdf8;
+      transform: scale(1.1);
+    }
+    .canvas-wrap {
+      position: relative;
+      background: #ffffff;
+      background-image:
+        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      border-radius: 12px;
+      border: 2px dashed #64748b;
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 300px;
+      cursor: crosshair;
+    }
+    .guide-line {
+      position: absolute;
+      left: 32px;
+      right: 32px;
+      bottom: 64px;
+      border-bottom: 1px dashed #cbd5e1;
+      pointer-events: none;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+    .left-actions, .right-actions {
+      display: flex;
+      gap: 10px;
+    }
+    button.btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #475569; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #5eead4;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>{{INSTITUTION}} Digital Sign — กระดานวาดลายเซ็นโปร่งใส</h1>
+    <p class="sub">วาดลายเซ็นด้วยเมาส์, Trackpad หรือปากกา/iPad แล้วกดดาวน์โหลดเป็นไฟล์ PNG พื้นหลังโปร่งใส 100% (ทำงานออฟไลน์ทั้งหมด ไม่มีการส่งข้อมูลออกนอกเครื่อง)</p>
+
+    <div class="toolbar">
+      <div class="group">
+        <span>สีหมึก:</span>
+        <button class="color-btn active" style="background:#0f172a" data-color="#0f172a" title="ดำ (Black)"></button>
+        <button class="color-btn" style="background:#1d4ed8" data-color="#1d4ed8" title="น้ำเงินเข้ม (Dark Blue)"></button>
+        <button class="color-btn" style="background:#000000" data-color="#000000" title="ดำสนิท"></button>
+      </div>
+      <div class="group">
+        <label for="sizeRange">ขนาดเส้น:</label>
+        <input id="sizeRange" type="range" min="1.5" max="8" step="0.5" value="3.5" />
+        <span id="sizeVal">3.5</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="pad"></canvas>
+      <div class="guide-line"></div>
+    </div>
+
+    <div class="actions">
+      <div class="left-actions">
+        <button class="btn btn-secondary" id="undoBtn">ย้อนกลับ (Undo)</button>
+        <button class="btn btn-secondary" id="clearBtn">ล้างทั้งหมด (Clear)</button>
+      </div>
+      <div class="right-actions">
+        <button class="btn btn-primary" id="downloadBtn">ดาวน์โหลด PNG โปร่งใส</button>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("pad");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const sizeRange = document.getElementById("sizeRange");
+    const sizeVal = document.getElementById("sizeVal");
+    const statusEl = document.getElementById("status");
+
+    let strokeColor = "#0f172a";
+    let strokeWidth = parseFloat(sizeRange.value);
+    let drawing = false;
+    let strokes = [];
+    let currentStroke = [];
+
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      redraw();
+    }
+
+    function redraw() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      for (const s of strokes) {
+        drawStroke(s.points, s.color, s.width);
+      }
+      if (currentStroke.length > 0) {
+        drawStroke(currentStroke, strokeColor, strokeWidth);
+      }
+    }
+
+    function drawStroke(points, color, width) {
+      if (points.length === 0) return;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+
+      if (points.length === 1) {
+        ctx.beginPath();
+        ctx.arc(points[0].x, points[0].y, width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length - 1; i++) {
+        const midX = (points[i].x + points[i + 1].x) / 2;
+        const midY = (points[i].y + points[i + 1].y) / 2;
+        ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+      }
+      const last = points[points.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      currentStroke = [getPos(e)];
+      redraw();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      currentStroke.push(getPos(e));
+      redraw();
+    });
+
+    function endStroke() {
+      if (!drawing) return;
+      drawing = false;
+      if (currentStroke.length > 0) {
+        strokes.push({ points: currentStroke, color: strokeColor, width: strokeWidth });
+        currentStroke = [];
+      }
+      redraw();
+    }
+
+    canvas.addEventListener("pointerup", endStroke);
+    canvas.addEventListener("pointercancel", endStroke);
+
+    document.querySelectorAll(".color-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".color-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        strokeColor = btn.dataset.color;
+      });
+    });
+
+    sizeRange.addEventListener("input", () => {
+      strokeWidth = parseFloat(sizeRange.value);
+      sizeVal.textContent = sizeRange.value;
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      strokes.pop();
+      redraw();
+      statusEl.textContent = "";
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      strokes = [];
+      currentStroke = [];
+      redraw();
+      statusEl.textContent = "";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (strokes.length === 0) {
+        statusEl.textContent = "กรุณาวาดลายเซ็นก่อนดาวน์โหลดครับ";
+        return;
+      }
+      const w = canvas.width;
+      const h = canvas.height;
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (imgData[(y * w + x) * 4 + 3] > 5) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const pad = 24;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(w - 1, maxX + pad);
+      maxY = Math.min(h - 1, maxY + pad);
+
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+      const out = document.createElement("canvas");
+      out.width = cropW;
+      out.height = cropH;
+      out.getContext("2d").drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+      out.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "signature.png";
+        a.click();
+        URL.revokeObjectURL(url);
+        statusEl.textContent = `ดาวน์โหลด signature.png สำเร็จ (${cropW}x${cropH} px พื้นหลังโปร่งใส)`;
+      }, "image/png");
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+  </script>
+</body>
+</html>

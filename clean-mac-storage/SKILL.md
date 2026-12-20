@@ -30,13 +30,14 @@ Trigger this skill whenever the user asks:
 
 ## Standard Workflow
 
-### Step 1: Automated Storage & Health Audit
-Run the bundled audit script to get a real-time status of disk capacity, external drives, heavy applications, and storage hotspots:
+### Step 1: Automated Storage & Health Audit (Deep by default)
+Run the audit script. **Deep mode is the default** (1-3 min; run as a background task and wait). Use `--quick` for the old fast hotspot list, `--json` for parsing:
 
 ```bash
-python3 ~/.gemini/config/skills/clean-mac-storage/scripts/audit_storage.py
+python3 ~/.gemini/config/skills/clean-mac-storage/scripts/audit_storage.py            # deep
+python3 ~/.gemini/config/skills/clean-mac-storage/scripts/audit_storage.py --quick    # fast
 ```
-*(Or pass `--json` if programmatic parsing is needed).*
+Deep mode discovers (not just checks a fixed list): `/var/folders` temp (e.g. Chrome `code_sign_clone`), `~/Library` + `/Library` children >=200 MB, AI/dev tool data (`~/.gemini`, `~/.hermes`, `~/.cache`, `node_modules`, `.venv` with project-untouched days), APFS volumes/snapshots, apps >=200 MB, files >=300 MB, stale installers, and a **Reconcile** line (df used vs identified vs unaccounted). Each item carries a risk tag (🟢/🟡/🔴/⛔) and notes (`IN USE`, `stale`). It also saves `~/.cache/clean-mac-storage/last_audit.json` and reports growth since the last run.
 
 Evaluate the available capacity:
 - **Free > 15%:** Healthy.
@@ -75,11 +76,20 @@ Present the findings clearly, stating:
 - How much space each item is using.
 - What will happen if cleaned or adjusted.
 - Exactly how much space will be reclaimed.
+- **Present the choices in chat as `ask_question` multi-select lists** grouped 🟢 / 🟡 / 🔴 (checkboxes inside artifact files are not clickable). Never skip items the audit tagged; explain `IN USE` and `⛔ PROTECTED` ones instead of offering them.
 - Wait for user confirmation before executing any cleanup.
 
 ---
 
 ### Step 4: Execution Runbook (Upon User Approval)
+
+> [!IMPORTANT] **Execution rules learned in the field**
+> 1. **Check IN USE first.** Never run `uv cache clean`/`rm -rf ~/.cache/uv` while Hermes MCP (`aesthetic_mcp`, `resident_mcp`, `ai.hermes.gateway`) runs: it blocks on the lock and deleting breaks them. Quit Chrome before touching `code_sign_clone` or Chrome caches.
+> 2. **Measure with `df` before and after.** `du` double-counts APFS clones (Chrome `code_sign_clone` showed 19 GB but returned ~10 GB).
+> 3. **Preboot / system volumes are managed by macOS.** Never delete by hand; restart and finish pending updates instead.
+> 4. In zsh use `bash -c 'shopt -s nullglob; ...'` for globs that may not match, otherwise the whole `rm` aborts.
+> 5. Antigravity conversations/`brain`: list candidates by size/age and let the user pick; never bulk delete.
+
 
 #### 1. Safe Cache Cleanup (macOS):
 ```bash
@@ -107,6 +117,16 @@ rm -rf ~/Library/Caches/ms-playwright
 
 # Empty Trash:
 osascript -e 'tell application "Finder" to empty trash'
+```
+
+#### 1b. Discovered items (deep audit)
+```bash
+# Chrome temp clones & on-device AI model (Chrome must be quit; verify with pgrep -x "Google Chrome")
+rm -rf "$(getconf DARWIN_USER_DIR)"X/com.google.Chrome.code_sign_clone/*
+rm -rf ~/Library/Application\ Support/Google/Chrome/OptGuideOnDeviceModel
+# Updater / tooling leftovers
+rm -rf ~/Library/Application\ Support/Google/GoogleUpdater/crx_cache ~/Library/Caches/com.google.antigravity.ShipIt
+rm -rf ~/.npm/_cacache ~/Library/Caches/node-gyp
 ```
 
 #### 2. LINE for Mac Media Cache:

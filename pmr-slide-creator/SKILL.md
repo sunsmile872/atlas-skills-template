@@ -5,9 +5,9 @@ description: Creates PM&R board-level presentations (.pptx -> Canva) and 1:1 syn
 
 # PM&R Slide Creator (`pmr-slide-creator`)
 
-Use this skill whenever creating a **PM&R presentation deck + 1:1 spoken presenter notes** in either of two modes:
+Use this skill whenever creating a **PM&R presentation deck + 1:1 spoken presenter notes** via CLI/Chat (or Bento/Claim-ID/Canva Mode 3). **Note:** When running inside Antigravity with the `atlas-studio` plugin installed, offer **Atlas Slide Studio (`slide-studio`)** first for Airy Editorial + Native Mind Map + Interactive Side Pane editing!
 - **Mode 1: Topic / Board Lecture Mode (Default `--mode topic --engine bento`)** — uses `./textbook reference/*.pdf` + Bento/Visual-First PptxGenJS engine (`14.0 pt` / `13.0–13.5 pt` Arial) + Thai spoken scripts (`--lang th`).
-- **Mode 2: Journal Club Mode (`--mode jc --lang en --engine python`)** — uses a primary journal article PDF in `./source/` (or uploaded PDF) + optional `@karpathy-paper-lab` brief / thesis `SOT.md`, outputting **26–32 glanceable slides** + **English Speaker Notes**.
+- **Mode 2: Journal Club Mode (`--mode jc --lang en --engine python`)** — uses a primary journal article PDF in `./source/` (or uploaded PDF) + optional `@karpathy-paper-lab` brief / thesis `SOT.md`, outputting **18–32 glanceable slides** + **English Speaker Notes** with official **SANRA (Narrative Review)**, **CASP UK (11 checklists)**, or **NIH NHLBI** appraisal.
 
 For interactive slide-by-slide refinement or post-delivery fixes, invoke **`pmr-slide-auditor`**.
 
@@ -70,19 +70,20 @@ Present the following structured onboarding message in Thai:
 
 ---
 
-### Step 1: Scan Textbooks & Checkpoint 1 — Propose Outline + `figure_candidates.png` (Do Not Build Slides Yet)
+### Step 1: Scan Textbooks & Checkpoint 1 — Overview Content Map (4-Depth Gate) + Outline + `figure_candidates.png` (Do Not Build Slides Yet)
 
 Once PDFs are in `./textbook reference/` and the user confirms the topic and duration/slide count:
 
-1. Dispatch `Agent 02` (`Pro`) to run `scan-refs` + `slide_auditor_cli.py auto-find-figures` (`extract-covers` + `find-figures` -> `figure_candidates.png`) across `./textbook reference/*.pdf`:
+1. Dispatch `Agent 02` (`Pro`) to run `scan-refs` (or `book_scout.py` 0-token local scout resolving **printed textbook page numbers ONLY** — NEVER display `(PDF p. X)` clutter on slides/quotes) + `slide_auditor_cli.py auto-find-figures` (`extract-covers` + `find-figures` -> `figure_candidates.png`) across `./textbook reference/*.pdf`:
    ```bash
    python3 ~/.gemini/config/skills/pmr-slide-creator/scripts/slide_creator_cli.py scan-refs \
      --project-dir . --query "<topic keywords>" --output reference_outline.json
    python3 ~/.gemini/config/skills/pmr-slide-auditor/scripts/slide_auditor_cli.py auto-find-figures \
      find-figures --project-dir . --query "<topic keywords>" --out-sheet figure_candidates.png
    ```
-2. Build an adaptive module outline with **`Planned Archetype`** per slide (`kpi_hero_plus_chart`, `split_figure_card`, `top_figure_plus_strip`, `quadrant_2x2_*`, `bento_2col_care`, `process_continuum_4step`, `references_slide`), respecting `Anti-Monotony` (never 3 consecutive identical archetypes).
-3. **Human Checkpoint 1 (Mandatory Stop)**: Present **Slide Outline Table + matched figure candidates (`figure_candidates.png` + book/page IDs + 3-Way options where no textbook visual exists) + Stat-Source Selection Table (whenever `>= 2` textbooks or studies report competing numbers for the same outcome, showing exact per-book figures & verified study designs so the user chooses which book/number goes on screen vs. `Staff Q&A Trap`)** for explicit user approval before cropping final `4x` assets or compiling slides.
+2. **Overview Content Map Table (Before Slide Drafting):** Present a unified Markdown Table of Contents across all uploaded textbooks (showing key clinical points, figures/tables, **printed textbook page spans only**, competing-stat flags preserving **Zero Number-Blending**, and AI-recommended depth per chapter: **`เจาะลึก` / `สรุปสั้น` / `เก็บลง Q&A` / `ตัดทิ้ง`** — flexible slide counts, never locked) so the user can pick depth per chapter before drafting slides.
+3. Build an adaptive module outline with **`Planned Archetype`** per slide (`kpi_hero_plus_chart`, `split_figure_card`, `top_figure_plus_strip`, `quadrant_2x2_*`, `bento_2col_care`, `process_continuum_4step`, `references_slide`), respecting `Anti-Monotony` (never 3 consecutive identical archetypes).
+4. **Human Checkpoint 1 (Mandatory Stop)**: Present **Overview Content Map (4-Depth Gate) + Slide Outline Table + matched figure candidates (`figure_candidates.png` + book/page IDs + 3-Way options where no textbook visual exists) + Stat-Source Selection Table (whenever `>= 2` textbooks or studies report competing numbers for the same outcome, showing exact per-book figures & verified study designs so the user chooses which book/number goes on screen vs. `Staff Q&A Trap`)** for explicit user approval before cropping final `4x` assets or compiling slides.
 
 ---
 
@@ -155,17 +156,17 @@ Use whenever building a **{{INSTITUTION}} PM&R Journal Club** deck (~26–32 sli
      --project-dir . --mode jc --lang en --study-type <rct|sr_ma_rct|before_after|...> \
      --topic "<Article Short Title>" --slides 30
    ```
-   *(Copies the matching CASP UK 2024 or NIH NHLBI checklist PDF into `./source/` automatically; standardizes `Arial` font, symmetrical Eligibility cards, word-wrapped CASP cards with exact Amber verdict classification for `Cannot Tell`/`Not Reported`, badge-safe header width, and bottom-right `01 / N` numbering via `finalize_jc_slide_numbers(prs)`.)*
+   *(Auto-routes the official checklist by study design: **SANRA (Baethge 2019, 6 items `0–2`, max `/12`, `karpathy-paper-lab/assets/checklists/sanra/`)** for Narrative Reviews; **CASP UK 2024 (11 checklists)** for RCT/SR-MA/Cohort/Diagnostic/etc.; **NIH NHLBI** for Before-After/Case Series. Standardizes `Arial` font, symmetrical Eligibility cards, word-wrapped checklist cards with exact Amber verdict classification for `Cannot Tell`/`Not Reported`, badge-safe header width, and bottom-right `01 / N` numbering via `finalize_jc_slide_numbers(prs)`.)*
 2. **Design & Layout Standard (Senior Glanceability, `4-6 sec scan`)**:
-   - **Opener (`Slides 1-3`)**: Clean Cover (Title + Resident/Advisor) $\rightarrow$ `4x` Article Header Crop (`p. 1`) $\rightarrow$ 6-Section TOC.
-   - **Chrome-Lite Body (`add_jc_slim_header`)**: Single-line `22 pt` title (`19.5 pt` wrapped if `callout_badge` present) + slim bottom `Ref:` + `01 / N` pagination.
+   - **Opener (`Slides 1-4`, {{INSTITUTION}} PM&R Natural Discovery Standard)**: Clean Cover (Title + Resident/Advisor) $\rightarrow$ **No-Spoiler OPD Patient Scenario** *(NEVER spoiler specialized instrument/criteria names from the paper before the search!)* $\rightarrow$ **Matching EBM Frame** (`PICO` for Therapy/RCT, `PIRD` for Diagnostic, `PCC` or skip for Narrative Reviews) $\rightarrow$ **Nested Live PubMed Search Funnel** (**PubMed ONLY**, clean `Boolean + Filters` such as `English` / `Free full text` — **NO `[MeSH]`/`[tiab]` syntax clutter** and **NO cherry-picked `Review` filter** unless explicitly requested; live-verify nested hit counts!).
+   - **Chrome-Lite Body (`add_jc_slim_header`)**: Single-line `22 pt` title (`19.5 pt` wrapped if `callout_badge` present) + slim bottom `Ref:` (printed paper page ONLY, zero `(PDF p. X)`) + `01 / N` pagination.
    - **Visual Variety (`1 slide = 1-2 visual chunks`, keyword cues `<= 12 words`)**:
      - `01 Introduction`: Clinical burden, Modality compare (`add_jc_left_accent_cards_slide`), `Gap & Objective` 2-block card, plus **Outcome Scale / MCID Primer** when a clinical score is central.
      - `02 Methods`: `Study Design` 4 Hero KPI cards + **Ethics IRB & Reporting Guideline**, symmetric `Eligibility` (`add_jc_eligibility_slide`), `Protocols`, `Outcomes & Stats`.
      - `03 Results`: `4x` CONSORT/PRISMA crop + **`add_jc_cropped_table_slide`** (`h=6.08"`, pixel-mapped Coral Red `#DC2626` / Teal `#0D9488` highlight boxes verified via `visual_qa_renderer.py` Contact Sheet + `read_file`). Reserve native tables for Baseline Audit / synthesis not in the paper.
      - `04 Discussion`: **Study Strengths** (`2x2` left-accent cards), Literature Comparison, **Conditional `Safety & Dropout Analysis`** (whenever AEs `> 0%` or dropout `> 5-10%` / differential attrition occurs), **Study Limitations**.
      - `05 Conclusion`: Tight keyword takeaways strictly matching verified significant endpoints.
-     - `06 Critical Appraisal & {{INSTITUTION}} Bridge`: **1 Checklist Section per Slide** via **`add_jc_checklist_slide`** (official `4x` CASP UK 2024 or NIH NHLBI PNG with centered `✓` on left, verdict badges + rationale on right) $\rightarrow$ **{{INSTITUTION}} Clinical / Thesis Bridge** $\rightarrow$ `Thank You & Q&A`.
+     - `06 Critical Appraisal & {{INSTITUTION}} Bridge`: **1 Checklist Section per Slide** via **`add_jc_checklist_slide`** (official `4x` **SANRA Baethge 2019 [6 items `0–2` = `/12`]**, **CASP UK 2024**, or **NIH NHLBI** PNG/table with verdict badges + evidence-grounded rationale) $\rightarrow$ **{{INSTITUTION}} Clinical / Thesis Bridge** $\rightarrow$ `Thank You & Q&A`.
 3. **100% Spoken English Speaker Notes (`.pptx` Notes + `.md` Default; `--docx` Optional)**:
    - Run `python3 generate_presenter_notes.py` (writes `.pptx` Notes + `PRESENTER_NOTES_MASTER.md` with 1:1 parity; pass `--docx` only when printed Word handouts are explicitly requested). Keep `0` English AI Slop (`crucial`, `paramount`, `delve`, `landscape`, `notably`, `"In conclusion"`), `0` Thai chars, `0` em-dashes (`—`), and `0` ambiguous shorthand (`NS`, `lit`, `SQ`, `meta`).
 4. **Verify via Automated + Independent Dual Gates**:
