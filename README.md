@@ -3,8 +3,8 @@
 Personal vault storing all custom-built and curated skills for Antigravity, Claude Code, and agentic workflows.
 This vault is automatically synchronized in real-time from macOS via a lightweight background daemon whenever skills are created, modified, or removed.
 
-**Total Skills**: 51  
-**Last Synchronized**: 2026-12-20 07:55:15  
+**Total Skills**: 52  
+**Last Synchronized**: 2026-12-22 20:53:58  
 
 ---
 
@@ -26,6 +26,7 @@ This vault is automatically synchronized in real-time from macOS via a lightweig
 | **`credentials`** | Instructions for handling API keys and credentials safely, verifying their |
 | **`diagnosing-bugs`** | Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow. |
 | **`docx-math-formatter`** | Converts LaTeX formulas, raw equation text, and statistical sample-size calculations into native Microsoft Word Equations (OMML) within .docx files. Ensures full compatibility with desktop Word and Word on SharePoint/Web, preventing broken plain-text equations. |
+| **`emg-guide`** | Builds printable, iPad-ready vertical A4 bedside EMG/NCS execution guides ('จับมือทำในห้อง EMG') from real high-DPI crops of original textbook PDFs on SSD2 (default: Preston & Shapiro 2020 only; explicit override for Dumitru/Katirji/Kimura/Easy EMG/Perotto), zero-crop landmark photos, and a fill-in bedside worksheet. Triggers on: emg guide, bedside emg, จับมือทำ emg, คู่มือทำ emg, ทำ emg เคส, emg approach, R/O mononeuropathy/radiculopathy/entrapment (e.g., TTS, CTS, ulnar, peroneal, radial, carpal/cubital/tarsal tunnel). |
 | **`git-checkpoint`** | Initializes projects into Private GitHub repositories, performs Hybrid Git + Google Drive Checkpoints (code/Markdown in GitHub + versioned Time Capsule binaries in Google Drive), supports new-user Private Template onboarding, and provides safe non-destructive Time Travel rollbacks. Use whenever the user asks to upload a project to GitHub, set up private backup, create a checkpoint, auto-save changes, restore large files from Drive, or roll back to a previous version. |
 | **`grill-me`** | A relentless interview to sharpen a plan or design. |
 | **`grilling`** | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |

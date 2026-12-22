@@ -1,0 +1,99 @@
+/* emg-guide — Vertical A4 Print-Ready Tokens (Dark Navy / Teal / Mint / Zero-Crop Studio) */
+@page { size: A4 portrait; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Thonburi", "Sukhumvit Set", "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+  color: #0F223D;
+  background: #FFFFFF;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  display: flex;
+  flex-direction: column;
+  background: #F6F9FC;
+}
+.page:last-child { page-break-after: auto; }
+
+.hero {
+  background: linear-gradient(135deg, #09182E 0%, #103253 58%, #0E777C 100%);
+  color: #FFFFFF;
+  padding: 6.5mm 10mm 4.5mm 10mm;
+  border-bottom: 3px solid #3BC9A4;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.topbar {
+  background: linear-gradient(90deg, #0B1D36 0%, #0E6E75 100%);
+  color: #FFFFFF;
+  padding: 4.2mm 10mm 3.2mm 10mm;
+  border-bottom: 2.5px solid #3BC9A4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.content {
+  flex: 1;
+  padding: 3.6mm 9mm 2.5mm 9mm;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6mm;
+  overflow: hidden;
+}
+
+/* Global ZERO-CROP Photo Card */
+.pcard {
+  background: #FFFFFF;
+  border: 1px solid #CFDCE7;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pcard .phdr {
+  background: #103253;
+  color: #FFFFFF;
+  padding: 3px 7px;
+  font-size: 7.5pt;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pcard .phdr.teal { background: #0E777C; }
+.pcard .imgbox {
+  background: #E6DFD3; /* matches Shapiro studio bedsheet — zero black/white letterbox clash */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pcard .imgbox.white { background: #FFFFFF; }
+.pcard img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* MANDATORY ZERO-CROP RULE */
+  display: block;
+}
+
+.footer {
+  padding: 2.3mm 10mm 3.2mm 10mm;
+  border-top: 1px solid #D6E2EC;
+  background: #F0F5F9;
+  display: flex;
+  justify-content: space-between;
+  font-size: 6.7pt;
+  color: #536C80;
+}
