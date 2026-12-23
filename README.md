@@ -3,8 +3,8 @@
 Personal vault storing all custom-built and curated skills for Antigravity, Claude Code, and agentic workflows.
 This vault is automatically synchronized in real-time from macOS via a lightweight background daemon whenever skills are created, modified, or removed.
 
-**Total Skills**: 52  
-**Last Synchronized**: 2026-12-22 20:53:58  
+**Total Skills**: 53  
+**Last Synchronized**: 2026-12-23 19:56:11  
 
 ---
 
@@ -54,6 +54,7 @@ This vault is automatically synchronized in real-time from macOS via a lightweig
 | **`resolving-merge-conflicts`** | Use when you need to resolve an in-progress git merge/rebase conflict. |
 | **`statsmodels`** | Fits and diagnoses Python statistical models including OLS, GLM, discrete and mixed models, ARIMA and SARIMAX. Supports coefficient inference, marginal effects, model comparison and time series forecasting with explicit design and uncertainty checks. Used for econometrics and statistical modeling; for guided test selection with APA reporting, see statistical-analysis. |
 | **`tdd`** | Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests. |
+| **`textbook-study`** | Builds clean, linear-reading Google Docs (Sarabun, Navy/Teal, full-width 240-DPI cropped original plates) to teach clinical and medical topics from SSD2 textbooks (Preston & Shapiro, Easy EMG, Katirji, Dumitru, Braddom, DeLisa, Frontera, etc.) using direct cause-and-effect physiology, bedside order, auto-recommended primary book selection when multiple books are provided, complementary cross-book plates tagged separately, and auto-paired QR + clickable full URLs when real audio/video exists. Triggers on: textbook study, เรียนเรื่อง ... จาก textbook, สรุปสอนจาก ... เป็น doc/google doc, สไตล์ late response, ขอไฟล์ doc สอนเรื่อง. |
 | **`thai-hospital-irb-grant-builder`** | Drafts dual-track Thai hospital research ethics (IRB) submissions and research grant proposals mapped 100% to {{UNIVERSITY}} Ethics Committee (CEHR {{INSTITUTION}} / EC{{INSTITUTION}} V6.0, 03-Nov-2026) and Faculty of Medicine / {{INSTITUTION}} official templates: SUB-01, SUB-02 (COI), SUB-10 (Medical Device), Med{{INSTITUTION}} 16-section Protocol, official Clinical PIS/ICF, Consent Waiver, Hospital Director Permission Letter, PDPA B.E. 2562, and 4-category Med{{INSTITUTION}} budget in Markdown-First format. |
 | **`travel-guide-pdf`** | Builds comprehensive, print-ready A4 PDF travel guides (PDF-only, no HTML output) with Navy/Teal/Mint styling, real Esri World_Imagery satellite route maps, SVG venue diagrams, meal-by-meal local-language food guides, time-ordered pre-trip checklists, and visual render QA. Use when planning a trip, organizing flight/hotel/ticket bookings, or generating a complete travel playbook PDF. |
 | **`uv`** | Checks whether the uv Python package manager is installed and installs it if |
