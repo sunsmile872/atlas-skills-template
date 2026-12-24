@@ -363,11 +363,38 @@ def _compile_rule_pattern(rule: Dict[str, Any]) -> re.Pattern:
     return re.compile(re.escape(pat_str), flags)
 
 
+def is_submission_document(doc_path: str, force_flag: bool = False) -> bool:
+    """Detect external submission documents (Protocol, Manuscript, PIS/ICF, CRF, Pitch) while skipping internal backend docs."""
+    if force_flag:
+        return True
+    base = os.path.basename(doc_path).lower()
+    internal_markers = (
+        "sot", "roadmap", "project", "agents", "playbook", "diary",
+        "master_source", "readme", "audit_report", "plan_", "walkthrough",
+    )
+    if any(tok in base for tok in internal_markers):
+        return False
+    submission_markers = (
+        "protocol", "manuscript", "pis", "icf", "crf", "pitch", "handout", "proposal", "draft",
+    )
+    return any(tok in base for tok in submission_markers)
+
+
+SUBMISSION_META_LEAK_RE = re.compile(
+    r"(Option\s+E\+|Lean\s+v\d|LOCK-EP\d|1:1\s+Verbatim|ตัวกำหนดขนาดกลุ่มตัวอย่างโดยตรง|"
+    r"ไม่นับค่าตอบแทน(?:อาสาสมัคร)?เป็นประโยชน์|SUB-01\s+(?:ข้อ\s*[12]\.\d|ส่วนที่\s*2)|จึงไม่ต้องยื่นแบบ\s*SUB-10)",
+    re.I,
+)
+INLINE_BACKTICK_RE = re.compile(r"`[^`\n]+`")
+ASCII_CMP_RE = re.compile(r"(?<![<>=!])(?:>=|<=)(?!=)")
+
+
 def check_pillar4_antislop(
     text: str,
     register: str,
     lexicon: Dict[str, Any],
     sot_path: Optional[str] = None,
+    submission_ready: bool = False,
 ) -> Tuple[List[str], List[str], int]:
     """
     Register-aware Anti-Slop v2 audit returning:
@@ -597,6 +624,45 @@ def check_pillar4_antislop(
                             )
                         break
 
+    # 7. Submission-Ready Structural Anti-AI Guard (External docs only; skips SOT/Playbook/internal notes)
+    if submission_ready:
+        backtick_lines: List[str] = []
+        ascii_cmp_lines: List[str] = []
+        wall_lines: List[str] = []
+        for lineno, line in body_lines:
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or stripped.startswith("[[FIGURE:"):
+                continue
+            for m_meta in SUBMISSION_META_LEAK_RE.finditer(line):
+                snip = make_snippet(line, m_meta.start(), m_meta.end())
+                must_fix.append(
+                    f"**L{lineno}** [`{m_meta.group(0)}`] (submission_meta_leak): "
+                    f"Remove internal workflow/EC form code from submission prose — *\"{snip}\"*"
+                )
+            if INLINE_BACKTICK_RE.search(line) and len(THAI_CHAR_RE.findall(line)) >= 10:
+                backtick_lines.append(f"L{lineno}")
+            if ASCII_CMP_RE.search(line) and len(THAI_CHAR_RE.findall(line)) >= 10:
+                ascii_cmp_lines.append(f"L{lineno}")
+            if (
+                not stripped.startswith(("|", "-", "*", ">", "1.", "2.", "3.", "4.", "5.", "6."))
+                and len(stripped) > 750
+                and len(THAI_CHAR_RE.findall(stripped)) >= 80
+            ):
+                wall_lines.append(f"L{lineno} ({len(stripped)} chars)")
+        if backtick_lines:
+            must_fix.append(
+                f"**{', '.join(backtick_lines[:8])}** (submission_backticks): "
+                f"Inline Markdown backticks found on {len(backtick_lines)} Thai submission prose line(s) -> write clean plain text."
+            )
+        if wall_lines:
+            style_polish.append(
+                f"Overlong Thai submission paragraphs (>750 chars): {len(wall_lines)} found ({', '.join(wall_lines[:6])}) -> split into breathable 4–6 line blocks."
+            )
+        if ascii_cmp_lines:
+            style_polish.append(
+                f"ASCII `>=`/`<=` in Thai submission prose: {len(ascii_cmp_lines)} line(s) ({', '.join(ascii_cmp_lines[:6])}) -> use Unicode `≥`/`≤` or LaTeX."
+            )
+
     # Deductions: Must Fix weighted heavily + Style Polish capped so minor polish cannot mask real errors
     must_fix_deduction = min(40, 8 * len(must_fix))
     style_deduction = min(15, 2 * len(style_polish))
@@ -636,6 +702,11 @@ def main() -> int:
         action="store_true",
         help="Exit with code 2 when Gate status is BLOCKED",
     )
+    parser.add_argument(
+        "--submission-ready",
+        action="store_true",
+        help="Force Layer-2 submission-ready structural Anti-AI checks (auto-enabled on Protocol/Manuscript/PIS/CRF/Pitch)",
+    )
     parser.add_argument("--out", help="Output report path")
     args = parser.parse_args()
 
@@ -651,7 +722,10 @@ def main() -> int:
     p1, d1 = check_pillar1_citations(text, doc_path, not args.skip_net, args.library)
     p2, d2 = check_pillar2_stats(prose_for_math, args.sot)
     p3, d3 = check_pillar3_latex_si(prose_for_math)
-    p4_must_fix, p4_style, d4 = check_pillar4_antislop(text, resolved_register, lexicon, args.sot)
+    submission_mode = is_submission_document(doc_path, args.submission_ready)
+    p4_must_fix, p4_style, d4 = check_pillar4_antislop(
+        text, resolved_register, lexicon, args.sot, submission_ready=submission_mode
+    )
 
     score = max(0, 100 - (d1 + d2 + d3 + d4))
     grade, gate_status = grade_from_score(score, len(p4_must_fix))

@@ -322,6 +322,13 @@ Even when every individual Thai medical term is accurate, LLMs often write Thai 
    - Run `deliverable_auditor.py --register <auto|clinical_academic|patient_facing|clinic_copy>` before final delivery:
      - **`🔴 Must Fix` (Gate-Blocking):** Thai medical calques, over-claiming verbs, unexplained clinical jargon in `patient_facing` (`PIS/ICF`, handouts), FDA/Medical Council hype in `clinic_copy`, and Cross-Lingual EN↔TH contradictions. Any `Must Fix ≥ 1` blocks delivery (`GATE: BLOCKED`, grade capped at `C`) until fixed.
      - **`🟡 Style Polish` (Advisory):** AI filler words, Thai Translationese patterns, clause-stacked sentences, connective stacking, and prose em-dashes (`—`).
+7. **{{INSTITUTION}} Human-Voice Ear Test (5-Point Reviewer Pass for Submission Docs — Catches What Regex Misses):**
+   Before clearing any Thai medical protocol or manuscript (`Gate 12` & `Agent 05`), verify every section aloud against 5 human checks:
+   - **Natural Thai Collocations:** Pain intensity is `"สูงกว่า"` (not `"แย่กว่า"`), confidence-interval width is `"ลดความกว้าง"` (not `"บีบ"`), comorbidities are `"พบร่วมด้วยบ่อย"` (not `"พบการซ้อนทับ"`), and clinical vignettes are `"โจทย์ประวัติผู้ป่วยจำลอง (clinical vignettes)"`.
+   - **Zero Premature Details or EC Form-Code Clutter:** Do not state sample sizes (`N`) or long statistical-test lists in Background, Objectives, Scope, or Sampling before the Sample Size / SAP sections; never paste internal EC form labels (`SUB-01 ข้อ 2.1`, `SUB-10`, `Option E+`, `RQ1`) or AI defensive notes into formal protocol prose.
+   - **Define Acronyms & Context on First Mention:** Introduce clinical constructs (`CSS`, `active MTrP`, `QST`) with a brief intuitive example or English parenthetical on first mention—never drop unexplained abbreviations or raw paper-database dumps into Background.
+   - **No Cross-Section Symmetry Echo:** Avoid repeating identical `"หากแม่นยำ... แต่หากไม่เพียงพอ..."` two-sided pitches across Background and Expected Benefits, and avoid `"ตารางเปรียบเทียบขายของ"` tables with a self-promotional final row (`การศึกษาครั้งนี้`).
+   - **Clean Submission Typography:** Zero inline Markdown backticks in Thai submission prose, Unicode `≥`/`≤` instead of ASCII `>=`/`<=`, and breathable `4–6` line paragraphs (`≤ 750` chars) matching real {{INSTITUTION}} resident thesis prose.
 
 ---
 
