@@ -8,7 +8,7 @@ SKILLS_SRC_DIR="${ATLAS_SKILLS_SRC_DIR:-$HOME/.gemini/config/skills}"
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/atlas-public-template-sync"
 LAST_ORCH_SHA_FILE="$STATE_DIR/last_orch_blueprint_sha"
-BLUEPRINT_PATHS=(AGENTS.md index.html README.md projects/Atlas_Studio/engine projects/Atlas_Studio/server projects/Atlas_Studio/ui projects/Atlas_Studio/package.json)
+BLUEPRINT_PATHS=(AGENTS.md index.html README.md projects/Atlas_Studio/engine projects/Atlas_Studio/server projects/Atlas_Studio/ui projects/Atlas_Studio/package.json projects/Atlas_Studio/taste_memory/slide_taste_profile.json projects/Atlas_Studio/taste_memory/proposal_taste_profile.json)
 
 MODE="all"
 DRY_RUN=false
@@ -131,6 +131,35 @@ cmd_check() {
           atlas_needed="true"
           atlas_reason="orchestrator blueprint files committed more recently than template (review generic delta)"
         fi
+      fi
+      # Also detect newer plugin SKILL.md or untracked slide_taste_profile.json edits
+      if [[ "$atlas_needed" == "false" ]]; then
+        local tpl_ts skill_file taste_file
+        tpl_ts="$(git -C "$ATLAS_TEMPLATE_DIR" log -1 --format=%ct 2>/dev/null || echo 0)"
+        for skill_file in "$HOME/.gemini/config/plugins/atlas-studio/skills/slide-studio/SKILL.md" "$HOME/.gemini/config/plugins/atlas-studio/skills/proposal-studio/SKILL.md"; do
+          if [[ -f "$skill_file" ]]; then
+            local s_ts
+            s_ts="$(date -r "$skill_file" +%s 2>/dev/null || stat -c %Y "$skill_file" 2>/dev/null || echo 0)"
+            if [[ "$s_ts" -gt "$tpl_ts" ]]; then
+              atlas_needed="true"
+              atlas_reason="plugin SKILL.md updated more recently than template"
+              break
+            fi
+          fi
+        done
+        for taste_file in \
+          "$ORCHESTRATOR_DIR/projects/Atlas_Studio/taste_memory/slide_taste_profile.json" \
+          "$ORCHESTRATOR_DIR/projects/Atlas_Studio/taste_memory/proposal_taste_profile.json"; do
+          if [[ "$atlas_needed" == "false" && -f "$taste_file" ]]; then
+            local tf_ts
+            tf_ts="$(date -r "$taste_file" +%s 2>/dev/null || stat -c %Y "$taste_file" 2>/dev/null || echo 0)"
+            if [[ "$tf_ts" -gt "$tpl_ts" ]]; then
+              atlas_needed="true"
+              atlas_reason="$(basename "$taste_file") updated more recently than template"
+              break
+            fi
+          fi
+        done
       fi
     fi
   else
